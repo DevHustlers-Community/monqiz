@@ -40,7 +40,6 @@ namespace Presentation.Controllers
         public async Task<ActionResult<ApiResponse<IEnumerable<RequestDetailsDto>>>> MyDonations()
             => Ok(await _requestService.GetMyDonationsAsync(GetCurrentUserId()!.Value));
 
-        
         [Authorize]
         [HttpGet("{id:guid}/acceptances")]
         public async Task<ActionResult<ApiResponse<IEnumerable<RequestAcceptanceDto>>>>
