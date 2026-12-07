@@ -10,6 +10,13 @@
             builder.Property(e => e.PhoneNumber).HasMaxLength(20);
             builder.HasMany(h => h.Requests).WithOne(r => r.Hospital)
                 .HasForeignKey(r => r.HospitalId).OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(h => h.Status)
+                             .HasConversion<string>()
+                             .HasMaxLength(20);
+      
+                           
+  
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Services.Specification
 {
     internal class RequestSpecification : BaseSpecification<Request>
     {
-        public RequestSpecification(Guid id) : base(e => e.Id == id)
+        public RequestSpecification(Guid id) : base(e => e.Id == id  )
         {
             AddIncluding(e => e.Hospital);
             AddIncluding(e => e.Hospital.Address);
@@ -30,5 +30,17 @@ namespace Services.Specification
             ApplyPagenation(pageIndex);
             AddOrder(e => e.RequiredDate ?? e.CreatedAt);
         }
+
+        /// <summary>
+        /// Initializes a specification for requests matching a hospital and status.
+        ///
+        /// <remarks>Includes the associated hospital and hospital address.</remarks>The hospital identifier to match.The request status to match.
+        public RequestSpecification(Guid hospitalId, RequestStatus status)
+      : base(e => e.HospitalId == hospitalId && e.Status == status)
+        {
+            AddIncluding(e => e.Hospital);
+            AddIncluding(e => e.Hospital.Address);
+        }
+
     }
 }

@@ -11,6 +11,8 @@
                 .HasForeignKey(a => a.AddressId).OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(e => new { e.Governorate, e.City }).IsUnique();
+
+         
         }
     }
 }

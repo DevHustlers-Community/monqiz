@@ -6,7 +6,8 @@
     "Email": "nasrcity.hospital@example.com",
     "LocationUrl": "https://maps.google.com/?q=Nasr+City+Hospital",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000001"
+    "AddressId": "a1000000-0000-0000-0000-000000000001",
+    "Status": "Pending"
   },
   {
     "Id": "b2000000-0000-0000-0000-000000000002",
@@ -15,7 +16,8 @@
     "Email": "maadi.hospital@example.com",
     "LocationUrl": "https://maps.google.com/?q=Maadi+General+Hospital",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000002"
+    "AddressId": "a1000000-0000-0000-0000-000000000002",
+    "Status": "Accepted"
   },
   {
     "Id": "b2000000-0000-0000-0000-000000000003",
@@ -24,7 +26,8 @@
     "Email": "dokki.medical@example.com",
     "LocationUrl": "https://maps.google.com/?q=Dokki+Medical+Center",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000003"
+    "AddressId": "a1000000-0000-0000-0000-000000000003",
+    "Status": "Rejected"
   },
   {
     "Id": "b2000000-0000-0000-0000-000000000004",
@@ -33,7 +36,8 @@
     "Email": "smouha.hospital@example.com",
     "LocationUrl": "https://maps.google.com/?q=Smouha+Specialized+Hospital",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000005"
+    "AddressId": "a1000000-0000-0000-0000-000000000005",
+    "Status": "Pending"
   },
   {
     "Id": "b2000000-0000-0000-0000-000000000005",
@@ -42,7 +46,8 @@
     "Email": "sohag.hospital@example.com",
     "LocationUrl": "https://maps.google.com/?q=Sohag+General+Hospital",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000007"
+    "AddressId": "a1000000-0000-0000-0000-000000000007",
+    "Status": "Accepted"
   },
   {
     "Id": "b2000000-0000-0000-0000-000000000006",
@@ -51,6 +56,7 @@
     "Email": "tahta.hospital@example.com",
     "LocationUrl": "https://maps.google.com/?q=Tahta+Central+Hospital",
     "IsDeleted": false,
-    "AddressId": "a1000000-0000-0000-0000-000000000008"
+    "AddressId": "a1000000-0000-0000-0000-000000000008",
+    "Status": "Rejected"
   }
 ]
