@@ -109,11 +109,6 @@ namespace Services.Implementation
            "The hospital has been successfull updated.");
         }
 
-        /// <summary>
-
-        /*
-         me5a
-         */
 
         public async Task<ApiResponse<PagenatedResult<HospitalDto>>> GetPendingHospitalsAsync(int? pageIndex)
 
