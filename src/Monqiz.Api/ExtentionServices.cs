@@ -44,12 +44,12 @@ namespace Monqiz.Api
             // JWT Token Service
             Services.AddScoped<ITokenService, TokenService>();
             Services.AddScoped<IOtpService, OtpService>();
-            
+
             // SignelR
             Services.AddSignalR();
             Services.AddScoped<INotificationPublisher, NotificationsPublisher>();
         }
-        
+
         private static void AddDataService(this IServiceCollection Services, IConfiguration Configuration)
         {
             Services.AddDbContext<MonqizDbContext>(options =>

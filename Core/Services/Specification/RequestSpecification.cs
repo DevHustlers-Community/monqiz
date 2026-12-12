@@ -5,7 +5,7 @@ namespace Services.Specification
 {
     internal class RequestSpecification : BaseSpecification<Request>
     {
-        public RequestSpecification(Guid id) : base(e => e.Id == id  )
+        public RequestSpecification(Guid id) : base(e => e.Id == id)
         {
             AddIncluding(e => e.Hospital);
             AddIncluding(e => e.Hospital.Address);
@@ -41,6 +41,5 @@ namespace Services.Specification
             AddIncluding(e => e.Hospital);
             AddIncluding(e => e.Hospital.Address);
         }
-
     }
 }

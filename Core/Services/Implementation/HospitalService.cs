@@ -97,8 +97,9 @@ namespace Services.Implementation
 
         public async Task<ApiResponse<int>> UpdateAsync(Guid id, HospitalUpdateDto hospital)
         {
-            var originalHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
-            if (originalHospital is null) throw new NotFoundException("Not Found Hospital with this id.");
+            var originalHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id) ??
+                throw new NotFoundException("Not Found Hospital with this id.");
+
             if (originalHospital.IsDeleted) return ApiResponse<int>.Failure("The hospital was previously deleted.");
 
             originalHospital.Email = hospital.Email;
@@ -108,12 +109,6 @@ namespace Services.Implementation
             return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(),
            "The hospital has been successfull updated.");
         }
-
-        /// <summary>
-
-        /*
-         me5a
-         */
 
         public async Task<ApiResponse<PagenatedResult<HospitalDto>>> GetPendingHospitalsAsync(int? pageIndex)
 

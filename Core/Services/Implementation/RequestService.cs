@@ -205,6 +205,10 @@ namespace Services.Implementation
 
             var request = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(requestId) ??
                 throw new NotFoundException("Not found request with this id.");
+
+            if (request.CreatorUserId != userId)
+                throw new ForbiddenException("You are not the owner of this request.");
+
             if (request.Status == status)
                 throw new BadRequestException("You cannot change an request's status to the same status.");
             request.Status = status;

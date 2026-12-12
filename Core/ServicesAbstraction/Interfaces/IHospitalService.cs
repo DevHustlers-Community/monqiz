@@ -1,6 +1,5 @@
 ﻿using Shared.Dtos.Hospital;
 using Shared.Dtos.Result;
-using Shared.Enums;
 
 namespace ServicesAbstraction.Interfaces
 {
