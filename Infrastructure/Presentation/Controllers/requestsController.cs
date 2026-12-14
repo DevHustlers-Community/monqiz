@@ -31,7 +31,11 @@ namespace Presentation.Controllers
         [HttpPatch("{id:guid}/status")]
         [Authorize]
         public async Task<ActionResult<ApiResponse<int>>> UpdateStatus(Guid id, RequestStatus status)
-            => Ok(await _requestService.UpdateStatus(id, GetCurrentUserId()!.Value, status));
+        {
+            bool isAdmin = User.IsInRole("Admin");
+            var result = await _requestService.UpdateStatus(id, GetCurrentUserId()!.Value, status, isAdmin);
+            return Ok();
+        }
 
         [HttpGet("my-donations")]
         [Authorize]

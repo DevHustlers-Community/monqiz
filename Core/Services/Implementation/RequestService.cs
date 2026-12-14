@@ -198,7 +198,7 @@ namespace Services.Implementation
             return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(), "The donation has been successfully accepted.");
         }
 
-        public async Task<ApiResponse<int>> UpdateStatus(Guid requestId, Guid userId, RequestStatus status)
+        public async Task<ApiResponse<int>> UpdateStatus(Guid requestId, Guid userId, RequestStatus status, bool isAdmin)
         {
             var user = await _unitOfWork.GetGenericRepo<User>().GetByIdAsync(userId) ??
                 throw new NotFoundException("Not found user with this id.");
@@ -206,7 +206,7 @@ namespace Services.Implementation
             var request = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(requestId) ??
                 throw new NotFoundException("Not found request with this id.");
 
-            if (request.CreatorUserId != userId)
+            if (request.CreatorUserId != userId && !isAdmin)
                 throw new ForbiddenException("You are not the owner of this request.");
 
             if (request.Status == status)
