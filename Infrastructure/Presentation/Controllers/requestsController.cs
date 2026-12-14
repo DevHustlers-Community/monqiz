@@ -31,14 +31,16 @@ namespace Presentation.Controllers
         [HttpPatch("{id:guid}/status")]
         [Authorize]
         public async Task<ActionResult<ApiResponse<int>>> UpdateStatus(Guid id, RequestStatus status)
-            => Ok(await _requestService.UpdateStatus(id, GetCurrentUserId()!.Value, status));
+        {
+            bool isAdmin = User.IsInRole("Admin");
+            var result = await _requestService.UpdateStatus(id, GetCurrentUserId()!.Value, status, isAdmin);
+            return Ok();
+        }
 
         [HttpGet("my-donations")]
         [Authorize]
         public async Task<ActionResult<ApiResponse<PagenatedResult<RequestDetailsDto>>>> MyDonations(int? pageIndex)
             => Ok(await _requestService.GetMyDonationsAsync(GetCurrentUserId()!.Value, pageIndex));
-        public async Task<ActionResult<ApiResponse<IEnumerable<RequestDetailsDto>>>> MyDonations()
-            => Ok(await _requestService.GetMyDonationsAsync(GetCurrentUserId()!.Value));
 
         [Authorize]
         [HttpGet("{id:guid}/acceptances")]
