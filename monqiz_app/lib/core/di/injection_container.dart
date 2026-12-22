@@ -11,6 +11,7 @@ import '../../data/datasources/mock/mock_hospital_datasource.dart';
 import '../../data/datasources/remote/address_remote_datasource.dart';
 import '../../data/datasources/remote/auth_remote_datasource.dart';
 import '../../data/datasources/remote/blood_request_remote_datasource.dart';
+import '../../data/datasources/remote/hospital_remote_datasource.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/blood_request_repository_impl.dart';
 import '../../data/repositories/hospital_repository_impl.dart';
@@ -51,7 +52,9 @@ Future<void> initDependencies() async {
     sl.registerLazySingleton<BloodRequestDataSource>(
       () => BloodRequestRemoteDataSource(dioClient: sl()),
     );
-    sl.registerLazySingleton<HospitalDataSource>(() => MockHospitalDataSource());
+    sl.registerLazySingleton<HospitalDataSource>(
+      () => HospitalRemoteDataSource(dioClient: sl()),
+    );
   }
 
   // 3. Repositories
