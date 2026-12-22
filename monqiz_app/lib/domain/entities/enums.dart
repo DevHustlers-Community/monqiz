@@ -93,12 +93,12 @@ enum Gender {
   static Gender fromValue(dynamic val) {
     if (val == null) return Gender.male;
     if (val is int) {
-      return val == 1 ? Gender.female : Gender.male;
+      return val == 0 ? Gender.female : Gender.male;
     }
     return fromString(val.toString());
   }
 
-  int toBackendInt() => this == Gender.female ? 1 : 0;
+  int toBackendInt() => this == Gender.female ? 0 : 1;
 }
 
 enum UserStatus {

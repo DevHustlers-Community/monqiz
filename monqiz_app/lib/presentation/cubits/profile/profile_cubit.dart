@@ -62,8 +62,20 @@ class ProfileCubit extends Cubit<ProfileState> {
     final current = state;
     if (current is! ProfileLoaded) return;
 
-    final newStatus = isAvailable ? UserStatus.active : UserStatus.inactive;
     final user = current.user;
+    if (user.status == UserStatus.suspended) {
+      emit(const ProfileError('لا يمكن تغيير حالة الحساب الموقوف'));
+      emit(current);
+      return;
+    }
+
+    if (isAvailable && user.status != UserStatus.active) {
+      emit(const ProfileError('لا يمكن تفعيل الحساب إلا عبر رمز التحقق (OTP)'));
+      emit(current);
+      return;
+    }
+
+    final newStatus = isAvailable ? user.status : UserStatus.inactive;
 
     emit(current.copyWith(isUpdating: true));
 
