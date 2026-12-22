@@ -14,9 +14,6 @@
             builder.Property(h => h.Status)
                              .HasConversion<string>()
                              .HasMaxLength(20);
-      
-                           
-  
         }
     }
 }
