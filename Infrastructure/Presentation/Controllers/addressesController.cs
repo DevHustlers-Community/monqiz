@@ -9,7 +9,7 @@ namespace Presentation.Controllers
         IValidator<CityFilter> _validatorCityFilter) : ApiBaseController
     {
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<PagenatedResult<AddressDto>>>> GetAllAddresses([FromQuery] AddressFilter filter)
+        public async Task<ActionResult<ApiResponse<PagenatedResult<AddressResponse>>>> GetAllAddresses([FromQuery] AddressFilter filter)
         {
             CheckValidator(_validatorAddressFilter, filter);
             return Ok(await _addressService.GetAllAddressesAsync(filter));

@@ -1,4 +1,4 @@
-﻿namespace Persistence.Repositories
+namespace Persistence.Repositories
 {
     public class UnitOfWork(MonqizDbContext _dbContext) : IUnitOfWork
     {

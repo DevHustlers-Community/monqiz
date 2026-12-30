@@ -1,202 +1,193 @@
-﻿using Shared.Dtos.Hospital;
+using Shared.Dtos.Hospital;
 using Shared.Enums;
 
 namespace Services.Implementation
 {
-    public class HospitalService(IUnitOfWork _unitOfWork, IAddressRepo _addressRepo) : IHospitalService
+    public class HospitalService(IUnitOfWork _unitOfWork) : IHospitalService
     {
-        public async Task<ApiResponse<HospitalDto>> CreateAsync(HospitalCreateDto hospital)
+        public async Task<ApiResponse<HospitalResponse>> CreateAsync(HospitalCreateRequest request)
         {
-            var addressId = await _addressRepo.FindByCityAndGovernorateAsync(hospital.Address.Governorate, hospital.Address.City);
-            Address? address = default!;
-            if (addressId is not null)
-                address = await _unitOfWork.GetGenericRepo<Address>().GetByIdAsync(addressId.Value);
-            else
+            var specification = new HospitalByLocationUrlSpecification(request.LocationUrl);
+            var existHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification, withTracking: false);
+
+            if (existHospital != null)
+            {
+                string errorMessage = (existHospital.IsDeleted ? "This hospital was found but has been deleted." :
+                   "This hospital already exists.");
+                throw new BadRequestException(errorMessage);
+            }
+
+            var addressSpec = new AddressSpecification(request.Address.Governorate, request.Address.City);
+            var address = await _unitOfWork.GetGenericRepo<Address>().GetByIdAsync(addressSpec, withTracking: false);
+            if (address is null)
             {
                 address = new Address()
                 {
-                    City = hospital.Address.City,
-                    Governorate = hospital.Address.Governorate,
+                    Id = Guid.CreateVersion7(),
+                    City = request.Address.City,
+                    Governorate = request.Address.Governorate
                 };
                 await _unitOfWork.GetGenericRepo<Address>().AddAsync(address);
-                addressId = address.Id;
             }
-            var hospitalModel = FactoryHospitals.ToHospital(hospital);
-            hospitalModel.AddressId = addressId.Value;
+            var hospital = HospitalMapper.ToHospital(request);
+            hospital.AddressId = address.Id;
+            hospital.Status = HospitalStatus.Accepted;
 
-            await _unitOfWork.GetGenericRepo<Hospital>().AddAsync(hospitalModel);
+            await _unitOfWork.GetGenericRepo<Hospital>().AddAsync(hospital);
             await _unitOfWork.SaveChanagesAsync();
-            hospitalModel.Address = address!;
-            var result = FactoryHospitals.ToHospitalDto(hospitalModel);
-            return ApiResponse<HospitalDto>.Success(result, "The hospital has been successfully created.");
+            hospital.Address = address;
+            var result = HospitalMapper.ToHospitalDto(hospital);
+            return ApiResponse<HospitalResponse>.Success(result, "The request has been successfully created.");
         }
 
-        public async Task<ApiResponse<HospitalDto>> CreateByUserAsync(HospitalCreateDto hospital)
+        public async Task<ApiResponse<HospitalResponse>> CreateByUserAsync(HospitalCreateRequest request)
         {
-            var addressId = await _addressRepo.FindByCityAndGovernorateAsync(hospital.Address.Governorate, hospital.Address.City);
-            Address? address = default!;
-            if (addressId is not null)
-                address = await _unitOfWork.GetGenericRepo<Address>().GetByIdAsync(addressId.Value);
-            else
+            var specification = new HospitalByLocationUrlSpecification(request.LocationUrl);
+            var existHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification);
+
+            if (existHospital != null)
+            {
+                string errorMessage = (existHospital.IsDeleted ? "Unable to create this hospital." :
+                   "This hospital already exists.");
+                throw new BadRequestException(errorMessage);
+            }
+
+            var addressSpec = new AddressSpecification(request.Address.Governorate, request.Address.City);
+            var address = await _unitOfWork.GetGenericRepo<Address>().GetByIdAsync(addressSpec, withTracking: false);
+            if (address is null)
             {
                 address = new Address()
                 {
-                    City = hospital.Address.City,
-                    Governorate = hospital.Address.Governorate,
+                    Id = Guid.CreateVersion7(),
+                    City = request.Address.City,
+                    Governorate = request.Address.Governorate,
                 };
                 await _unitOfWork.GetGenericRepo<Address>().AddAsync(address);
-                addressId = address.Id;
             }
-            var hospitalModel = FactoryHospitals.ToHospital(hospital);
-            hospitalModel.AddressId = addressId.Value;
-            hospitalModel.Status = HospitalStatus.Pending;
+            var hospital = HospitalMapper.ToHospital(request);
+            hospital.AddressId = address.Id;
+            hospital.Status = HospitalStatus.Pending;
 
-            await _unitOfWork.GetGenericRepo<Hospital>().AddAsync(hospitalModel);
+            await _unitOfWork.GetGenericRepo<Hospital>().AddAsync(hospital);
 
             await _unitOfWork.SaveChanagesAsync();
-            hospitalModel.Address = address!;
+            hospital.Address = address;
 
-            var result = FactoryHospitals.ToHospitalDto(hospitalModel);
-            return ApiResponse<HospitalDto>.Success(result, "The hospital has been successfully created.");
+            var result = HospitalMapper.ToHospitalDto(hospital);
+            return ApiResponse<HospitalResponse>.Success(result, "The request has been successfully created.");
         }
 
-        public async Task<ApiResponse<int>> DelteAsync(Guid id)
+        public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
         {
-            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
-            if (hospital is null) throw new NotFoundException("Not Found Hospital with this id.");
+            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id) ??
+             throw new NotFoundException("Not Found Hospital with this id.");
+
             if (hospital.IsDeleted)
-                return ApiResponse<int>.Failure("The hospital was previously deleted.");
+                throw new BadRequestException("This request no longer exists.");
+
             hospital.IsDeleted = true;
-            return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(), "The hospital has been successfully deleted.");
+            await _unitOfWork.SaveChanagesAsync();
+            return ApiResponse<bool>.Success(true, "The request has been successfully deleted.");
         }
 
-        public async Task<ApiResponse<PagenatedResult<HospitalDto>>> GetAllAsync(string? governorate, string? city, int? pageIndex)
+        public async Task<ApiResponse<PagenatedResult<HospitalResponse>>> GetAllAsync(HospitalFilter filter)
         {
-            var specificationCount = new HospitalSpecification(governorate, city);
+            var specificationCount = new AvailableHospitalSpecification(filter.Governorate, filter.City);
             var totalCount = await _unitOfWork.GetGenericRepo<Hospital>().GetCountAsync(specificationCount);
 
-            if (!pageIndex.HasValue || pageIndex.Value <= 0) pageIndex = 1;
-            var specification = new HospitalSpecification(governorate, city, pageIndex.Value);
-            var result = await _unitOfWork.GetGenericRepo<Hospital>().GetAllAsync(specification);
-            var hospitals = result.Select(FactoryHospitals.ToHospitalDto).ToArray();
+            var specification = new AvailableHospitalSpecification(filter.Governorate, filter.City, filter.PageIndex, filter.PageSize);
+            var hospitals = await _unitOfWork.GetGenericRepo<Hospital>().GetAllAsync(specification);
+            var result = hospitals.Select(HospitalMapper.ToHospitalDto).ToArray();
 
-            var pagenation = new PagenatedResult<HospitalDto>(pageIndex.Value, hospitals.Length, totalCount, hospitals);
-            return ApiResponse<PagenatedResult<HospitalDto>>.Success(pagenation,
+            var pagination = new PagenatedResult<HospitalResponse>(filter.PageIndex, result.Length, totalCount, result);
+            return ApiResponse<PagenatedResult<HospitalResponse>>.Success(pagination,
                 "Hospitals have been successfully retrieved.");
         }
 
-        public async Task<ApiResponse<HospitalDto>> GetById(Guid id)
+        public async Task<ApiResponse<HospitalResponse>> GetById(Guid id)
         {
-            var specification = new HospitalSpecification(id);
-            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification);
+            var specification = new AvailableHospitalSpecification(id);
+            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification, withTracking: false);
             if (hospital is null || hospital.IsDeleted)
                 throw new NotFoundException("Not Found Hospital with this id.");
-            return ApiResponse<HospitalDto>.Success(FactoryHospitals.ToHospitalDto(hospital),
-                "The hospital has been successfull deleted.");
+            return ApiResponse<HospitalResponse>.Success(HospitalMapper.ToHospitalDto(hospital),
+                "Hospital has been successfully retrieved.");
         }
 
-        public async Task<ApiResponse<int>> UpdateAsync(Guid id, HospitalUpdateDto hospital)
+        public async Task<ApiResponse<bool>> UpdateAsync(Guid id, HospitalUpdateRequest request)
         {
-            var originalHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
-            if (originalHospital is null) throw new NotFoundException("Not Found Hospital with this id.");
-            if (originalHospital.IsDeleted) return ApiResponse<int>.Failure("The hospital was previously deleted.");
+            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
+            if (hospital is null || hospital.IsDeleted)
+                throw new NotFoundException("Not Found Hospital with this id.");
 
-            originalHospital.Email = hospital.Email;
-            originalHospital.LocationUrl = hospital.LocationUrl;
-            originalHospital.PhoneNumber = hospital.PhoneNumber;
-            _unitOfWork.GetGenericRepo<Hospital>().Update(originalHospital);
-            return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(),
-           "The hospital has been successfull updated.");
+            hospital.Email = request.Email;
+            hospital.Name = request.Name;
+            hospital.PhoneNumber = request.PhoneNumber;
+            await _unitOfWork.SaveChanagesAsync();
+            return ApiResponse<bool>.Success(true, "The request has been successfully updated.");
         }
 
-        /// <summary>
-
-        /*
-         me5a
-         */
-
-        public async Task<ApiResponse<PagenatedResult<HospitalDto>>> GetPendingHospitalsAsync(int? pageIndex)
-
+        public async Task<ApiResponse<PagenatedResult<HospitalResponse>>> GetPendingHospitalsAsync(PendingHospitalFilter filter)
         {
-            if (!pageIndex.HasValue || pageIndex.Value <= 0)
-                pageIndex = 1;
+            var specificationCount = new PendingHospitalSpecification();
+            var totalCount = await _unitOfWork.GetGenericRepo<Hospital>().GetCountAsync(specificationCount);
 
-            var countSpecification = new HospitalSpecification();
+            var specification = new PendingHospitalSpecification(filter);
+            var hospitals = await _unitOfWork.GetGenericRepo<Hospital>().GetAllAsync(specification);
+            var result = hospitals.Select(HospitalMapper.ToHospitalDto).ToArray();
 
-            var totalCount = await _unitOfWork
-                .GetGenericRepo<Hospital>()
-                .GetCountAsync(countSpecification);
+            var pagination = new PagenatedResult<HospitalResponse>(filter.PageIndex, result.Length, totalCount, result);
 
-            var specification = new HospitalSpecification(pageIndex.Value);
-
-            var hospitals = await _unitOfWork
-                .GetGenericRepo<Hospital>()
-                .GetAllAsync(specification);
-
-            var result = hospitals
-                .Select(FactoryHospitals.ToHospitalDto)
-                .ToArray();
-
-            var pagination = new PagenatedResult<HospitalDto>(
-                pageIndex.Value,
-                result.Length,
-                totalCount,
-                result);
-
-            return ApiResponse<PagenatedResult<HospitalDto>>.Success(
-                pagination,
+            return ApiResponse<PagenatedResult<HospitalResponse>>.Success(pagination,
                 "Pending hospitals retrieved successfully.");
         }
 
-        public async Task<ApiResponse<int>> ApproveHospitalAdmin(Guid id)
+        public async Task<ApiResponse<bool>> ApproveHospitalAdmin(Guid id)
         {
-            var sp = new HospitalSpecification(id);
-
-            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(sp);
+            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
 
             if (hospital is null || hospital.IsDeleted)
                 throw new NotFoundException("Not Found Hospital with this id.");
 
-            if (hospital.Status != HospitalStatus.Pending)
-                throw new BadRequestException("Hospital is not pending.");
-
-            var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
-            var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
+            if (hospital.Status == HospitalStatus.Accepted)
+                throw new BadRequestException("Hospital is already accepted.");
 
             hospital.Status = HospitalStatus.Accepted;
-            _unitOfWork.GetGenericRepo<Hospital>().Update(hospital);
-            foreach (var rq in Requests)
-            {
-                rq.Status = RequestStatus.Approved;
-                _unitOfWork.GetGenericRepo<Request>().Update(rq);
-            }
 
-            return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(),
-                 "Hospital has been approved successfully.");
+            //var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
+            //var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
+
+            //_unitOfWork.GetGenericRepo<Hospital>().Update(hospital);
+            //foreach (var rq in Requests)
+            //{
+            //    rq.Status = RequestStatus.Approved;
+            //    _unitOfWork.GetGenericRepo<Request>().Update(rq);
+            //}
+            await _unitOfWork.SaveChanagesAsync();
+            return ApiResponse<bool>.Success(true, "Hospital has been approved successfully.");
         }
 
-        public async Task<ApiResponse<int>> RejectedHospitalAdmin(Guid id)
+        public async Task<ApiResponse<bool>> RejectedHospitalAdmin(Guid id)
         {
-            var sp = new HospitalSpecification(id);
-
-            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(sp);
+            var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(id);
 
             if (hospital is null || hospital.IsDeleted)
                 throw new NotFoundException("Not Found Hospital with this id.");
 
             if (hospital.Status != HospitalStatus.Pending)
-                throw new BadRequestException("Hospital is not  Rejected.");
+                throw new BadRequestException("This hospital is not pending and cannot be rejected.");
 
-            var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
-            var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
+            //var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
+            //var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
 
-            foreach (var rq in Requests)
-            {
-                _unitOfWork.GetGenericRepo<Request>().Delete(rq);
-            }
+            //foreach (var rq in Requests)
+            //{
+            //    _unitOfWork.GetGenericRepo<Request>().Delete(rq);
+            //}
             _unitOfWork.GetGenericRepo<Hospital>().Delete(hospital);
-            return ApiResponse<int>.Success(await _unitOfWork.SaveChanagesAsync(),
-                 "Hospital has been  Rejected successfully.");
+            await _unitOfWork.SaveChanagesAsync();
+
+            return ApiResponse<bool>.Success(true, "Hospital has been rejected successfully.");
         }
     }
 }

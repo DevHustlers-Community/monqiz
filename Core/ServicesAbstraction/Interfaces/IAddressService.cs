@@ -9,6 +9,6 @@ namespace ServicesAbstraction.Interfaces
 
         Task<ApiResponse<PagenatedResult<string>>> GetAllcitiesByGovernorateAsync(CityFilter filter);
 
-        Task<ApiResponse<PagenatedResult<AddressDto>>> GetAllAddressesAsync(AddressFilter filter);
+        Task<ApiResponse<PagenatedResult<AddressResponse>>> GetAllAddressesAsync(AddressFilter filter);
     }
 }

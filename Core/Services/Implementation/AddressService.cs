@@ -4,17 +4,17 @@ namespace Services.Implementation
 { 
     public class AddressService(IUnitOfWork _unitOfWork, IAddressRepo _addressRepo) : IAddressService
     {
-        public async Task<ApiResponse<PagenatedResult<AddressDto>>> GetAllAddressesAsync(AddressFilter filter)
+        public async Task<ApiResponse<PagenatedResult<AddressResponse>>> GetAllAddressesAsync(AddressFilter filter)
         {
             var specification = new AddressSpecification(filter.Governorate, filter.City, filter.PageIndex, filter.PageSize);
             var address = await _unitOfWork.GetGenericRepo<Address>().GetAllAsync(specification);
 
             var totalSpecification = new AddressSpecification(filter.Governorate, filter.City);
             var totalCount = await _unitOfWork.GetGenericRepo<Address>().GetCountAsync(totalSpecification);
-            var result = address.Select(FactoryAddresses.ToAddressDto);
-            var pagenation = new PagenatedResult<AddressDto>(filter.PageIndex, result.Count(), totalCount, result);
+            var result = address.Select(AddressMapper.ToAddressDto);
+            var pagenation = new PagenatedResult<AddressResponse>(filter.PageIndex, result.Count(), totalCount, result);
 
-            return ApiResponse<PagenatedResult<AddressDto>>.Success(pagenation,
+            return ApiResponse<PagenatedResult<AddressResponse>>.Success(pagenation,
                 "Address have been Successfully retrived.");
         }
 

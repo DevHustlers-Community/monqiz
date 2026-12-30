@@ -12,7 +12,7 @@ namespace Services.Implementation
             if (request.RequiredDate < DateTime.UtcNow)
                 throw new BadRequestException("Can not create request old date.");
 
-            var specification = new HospitalSpecification(request.HospitalId);
+            var specification = new AvailableHospitalSpecification(request.HospitalId);
             var hospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification);
             if (hospital is null || hospital.IsDeleted)
                 throw new NotFoundException($"Not Found hospital with this id.");
@@ -21,7 +21,7 @@ namespace Services.Implementation
             if (user.Status != UserStatus.Active)
                 throw new ForbiddenException("This user is not active");
 
-            Request originRequest = FactoryRequest.ToRequest(request);
+            Request originRequest = RequestMapper.ToRequest(request);
             originRequest.CreatorUserId = userId;
             originRequest.HospitalId = hospital.Id;
             originRequest.Hospital = hospital;
@@ -32,7 +32,7 @@ namespace Services.Implementation
             await _unitOfWork.GetGenericRepo<Request>().AddAsync(originRequest);
             await _unitOfWork.SaveChanagesAsync();
 
-            RequestDetailsDto result = FactoryRequest.ToRequestDto(originRequest);
+            RequestDetailsDto result = RequestMapper.ToRequestDto(originRequest);
 
             return ApiResponse<RequestDetailsDto>.Success(result, "The request has been successfull created.");
         }
@@ -79,7 +79,7 @@ namespace Services.Implementation
 
             var specification = new RequestSpecification(blood, pageIndex.Value);
             var requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specification);
-            var result = requests.Select(FactoryRequest.ToRequestDto).ToArray();
+            var result = requests.Select(RequestMapper.ToRequestDto).ToArray();
 
             var totalSpecification = new RequestSpecification(blood);
             var totalCount = await _unitOfWork.GetGenericRepo<Request>().GetCountAsync(totalSpecification);
@@ -95,7 +95,7 @@ namespace Services.Implementation
             var request = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(specification) ??
                 throw new NotFoundException("Not Found Request with this Id.");
 
-            return ApiResponse<RequestDetailsDto>.Success(FactoryRequest.ToRequestDto(request),
+            return ApiResponse<RequestDetailsDto>.Success(RequestMapper.ToRequestDto(request),
                 "The request has been successfull retrieved.");
         }
 
@@ -109,7 +109,7 @@ namespace Services.Implementation
             var totalSpecification = new RequestWithAcceptedRequestSpecification(userId);
             var totalCount = await _unitOfWork.GetGenericRepo<RequestAcceptance>().GetCountAsync(totalSpecification);
 
-            var list = requestacceptance.Select(e => FactoryRequest.ToRequestDto(e.Request)).ToArray();
+            var list = requestacceptance.Select(e => RequestMapper.ToRequestDto(e.Request)).ToArray();
 
             var pagenation = new PagenatedResult<RequestDetailsDto>(pageIndex.Value, list.Length, totalCount, list);
             return ApiResponse<PagenatedResult<RequestDetailsDto>>.Success(pagenation,
@@ -125,7 +125,7 @@ namespace Services.Implementation
             var totalSpecification = new RequestsByCreatorSpecification(userId);
             var totalCount = await _unitOfWork.GetGenericRepo<Request>().GetCountAsync(totalSpecification);
 
-            var result = requests.Select(FactoryRequest.ToRequestDto).ToArray();
+            var result = requests.Select(RequestMapper.ToRequestDto).ToArray();
             var pagenation = new PagenatedResult<RequestDetailsDto>(pageIndex.Value, result.Length, totalCount, result);
 
             return ApiResponse<PagenatedResult<RequestDetailsDto>>.Success(pagenation,

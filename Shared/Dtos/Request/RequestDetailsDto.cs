@@ -11,6 +11,6 @@ namespace Shared.Dtos.Request
         public DateTime? RequiredDate { get; set; }
         public string? Details { get; set; }
         public string Status { get; set; } = string.Empty;
-        public HospitalDto Hospital { get; set; } = default!;
+        public HospitalResponse Hospital { get; set; } = default!;
     }
 }

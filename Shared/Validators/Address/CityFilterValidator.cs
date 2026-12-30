@@ -17,8 +17,8 @@ namespace Shared.Validators.Address
                 .WithMessage("PageIndex must be greater than 0.");
 
             RuleFor(x => x.PageSize)
-                .InclusiveBetween(1, 50)
-                .WithMessage("PageSize must be between 1 and 50.");
+                .InclusiveBetween(1, 10)
+                .WithMessage("PageSize must be between 1 and 10.");
         }
     }
 }

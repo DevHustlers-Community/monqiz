@@ -1,33 +1,26 @@
-﻿using Shared.Dtos.Hospital;
+using Shared.Dtos.Hospital;
 using Shared.Dtos.Result;
-using Shared.Enums;
 
 namespace ServicesAbstraction.Interfaces
 {
     public interface IHospitalService
     {
-        Task<ApiResponse<PagenatedResult<HospitalDto>>> GetAllAsync(string? governorate, string? city, int? pageIndex);
+        Task<ApiResponse<PagenatedResult<HospitalResponse>>> GetAllAsync(HospitalFilter filter);
 
-        Task<ApiResponse<HospitalDto>> GetById(Guid id);
+        Task<ApiResponse<HospitalResponse>> GetById(Guid id);
 
-        Task<ApiResponse<HospitalDto>> CreateAsync(HospitalCreateDto hospital);
+        Task<ApiResponse<HospitalResponse>> CreateAsync(HospitalCreateRequest hospital);
 
-        Task<ApiResponse<int>> UpdateAsync(Guid id, HospitalUpdateDto hospital);
+        Task<ApiResponse<bool>> UpdateAsync(Guid id, HospitalUpdateRequest hospital);
 
-        Task<ApiResponse<int>> DelteAsync(Guid id);
+        Task<ApiResponse<bool>> DeleteAsync(Guid id);
 
-        /// <summary>
-        /// Gets hospitals that are pending approval.
-        /// </summary>
-        /// <param name="pageIndex">The optional page index to retrieve.</param>
-        /// <returns>A paginated result of pending hospitals.</returns>
-        ///
-        Task<ApiResponse<PagenatedResult<HospitalDto>>> GetPendingHospitalsAsync(int? pageIndex);
+        Task<ApiResponse<PagenatedResult<HospitalResponse>>> GetPendingHospitalsAsync(PendingHospitalFilter filter);
 
-        Task<ApiResponse<int>> ApproveHospitalAdmin(Guid id);
+        Task<ApiResponse<bool>> ApproveHospitalAdmin(Guid id);
 
-        Task<ApiResponse<HospitalDto>> CreateByUserAsync(HospitalCreateDto hospital);
+        Task<ApiResponse<HospitalResponse>> CreateByUserAsync(HospitalCreateRequest hospital);
 
-        Task<ApiResponse<int>> RejectedHospitalAdmin(Guid id);
+        Task<ApiResponse<bool>> RejectedHospitalAdmin(Guid id);
     }
 }
