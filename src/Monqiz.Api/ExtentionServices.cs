@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces;
+using Domain.Interfaces;
 using Domain.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -8,9 +8,12 @@ using Microsoft.IdentityModel.Tokens;
 using Persistence.Data;
 using Persistence.Repositories;
 using Presentation.RealTime;
+using FluentValidation;
 using Services.Implementation;
 using ServicesAbstraction.Interfaces;
+using Shared.Dtos.Address;
 using Shared.Dtos.Result;
+using Shared.Validators.Address;
 using System.Text;
 
 namespace Monqiz.Api
@@ -45,6 +48,9 @@ namespace Monqiz.Api
             Services.AddScoped<ITokenService, TokenService>();
             Services.AddScoped<IOtpService, OtpService>();
             
+            // Validators
+            Services.AddScoped<IValidator<AddressFilter>, AddressFilterValidator>();
+
             // SignelR
             Services.AddSignalR();
             Services.AddScoped<INotificationPublisher, NotificationsPublisher>();

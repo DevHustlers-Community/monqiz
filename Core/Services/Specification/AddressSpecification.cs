@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.Specification;
+using Domain.Interfaces.Specification;
 
 namespace Services.Specification
 {
@@ -15,10 +15,12 @@ namespace Services.Specification
         {
         }
 
-        public AddressSpecification(string? Governorate, string? city, int pageIndex) :
+        public AddressSpecification(string? Governorate, string? city, int pageIndex, int pageSize = 10) :
             this(Governorate, city)
         {
-            ApplyPagenation(pageIndex);
+            AddOrder(e => e.Governorate);
+            AddThenByAsc(e => e.City);
+            ApplyPagenation(pageIndex, pageSize);
         }
     }
 }

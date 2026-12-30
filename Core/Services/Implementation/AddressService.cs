@@ -1,41 +1,37 @@
-﻿using Shared.Dtos.Address;
+using Shared.Dtos.Address;
 
 namespace Services.Implementation
 { 
     public class AddressService(IUnitOfWork _unitOfWork, IAddressRepo _addressRepo) : IAddressService
     {
-        public async Task<ApiResponse<PagenatedResult<AddressDto>>> GetAllAddressesAsync(string? governorate, string? city, int? pageIndex)
+        public async Task<ApiResponse<PagenatedResult<AddressDto>>> GetAllAddressesAsync(AddressFilter filter)
         {
-            if (!pageIndex.HasValue || pageIndex.Value <= 0) pageIndex = 1;
-            var specification = new AddressSpecification(governorate, city, pageIndex.Value);
+            var specification = new AddressSpecification(filter.Governorate, filter.City, filter.PageIndex, filter.PageSize);
             var address = await _unitOfWork.GetGenericRepo<Address>().GetAllAsync(specification);
 
-            var totalSpecification = new AddressSpecification(governorate, city);
+            var totalSpecification = new AddressSpecification(filter.Governorate, filter.City);
             var totalCount = await _unitOfWork.GetGenericRepo<Address>().GetCountAsync(totalSpecification);
             var result = address.Select(FactoryAddresses.ToAddressDto);
-            var pagenation = new PagenatedResult<AddressDto>(pageIndex.Value, result.Count(), totalCount, result);
+            var pagenation = new PagenatedResult<AddressDto>(filter.PageIndex, result.Count(), totalCount, result);
 
             return ApiResponse<PagenatedResult<AddressDto>>.Success(pagenation,
                 "Address have been Successfully retrived.");
         }
 
-        public async Task<ApiResponse<PagenatedResult<string>>> GetAllcitiesByGovernorateAsync(string? governorate, int? pageIndex)
+        public async Task<ApiResponse<PagenatedResult<string>>> GetAllcitiesByGovernorateAsync(CityFilter filter)
         {
-            if (!pageIndex.HasValue || pageIndex.Value <= 0) pageIndex = 1;
-
-            var result = await _addressRepo.GetCitiesAsync(governorate, pageIndex.Value);
-            var totalCount = await _addressRepo.GetCitiesAsync(governorate);
-            var pagenation = new PagenatedResult<string>(pageIndex.Value, result.Count(), totalCount, result);
+            var result = await _addressRepo.GetCitiesAsync(filter.Governorate, filter.PageIndex, filter.PageSize);
+            var totalCount = await _addressRepo.GetCitiesAsync(filter.Governorate);
+            var pagenation = new PagenatedResult<string>(filter.PageIndex, result.Count(), totalCount, result);
             return ApiResponse<PagenatedResult<string>>.Success(pagenation,
                 "Cities have been successfully retrived.");
         }
 
-        public async Task<ApiResponse<PagenatedResult<string>>> GetAllGovernoratesAsync(int? pageIndex)
+        public async Task<ApiResponse<PagenatedResult<string>>> GetAllGovernoratesAsync(GovernorateFilter filter)
         {
-            if (!pageIndex.HasValue || pageIndex.Value <= 0) pageIndex = 1;
-            var result = await _addressRepo.GetGovernoratesAsync(pageIndex.Value);
+            var result = await _addressRepo.GetGovernoratesAsync(filter.PageIndex, filter.PageSize);
             var totalCount = await _addressRepo.GetGovernoratesAsync();
-            var pagenation = new PagenatedResult<string>(pageIndex.Value, result.Count(), totalCount, result);
+            var pagenation = new PagenatedResult<string>(filter.PageIndex, result.Count(), totalCount, result);
             return ApiResponse<PagenatedResult<string>>.Success(pagenation,
                 "Governorates have been successfully retrived.");
         }

@@ -1,4 +1,4 @@
-﻿using Domain.Exceptions;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
@@ -23,6 +23,9 @@ namespace Persistence
                 if (status == StatusCodes.Status500InternalServerError)
                     _logger.LogError(ex, "Unhandled exception on {Method} {Path}",
                         context.Request.Method, context.Request.Path);
+                else if (status == StatusCodes.Status409Conflict)
+                    _logger.LogWarning(ex, "Conflict on {Method} {Path}: {Message}",
+                        context.Request.Method, context.Request.Path, message);
 
                 context.Response.StatusCode = status;
                 await context.Response.WriteAsJsonAsync(ApiResponse<object>.Failure(message));

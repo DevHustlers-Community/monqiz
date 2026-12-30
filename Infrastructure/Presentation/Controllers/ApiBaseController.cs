@@ -1,4 +1,6 @@
-﻿global using Microsoft.AspNetCore.Authorization;
+global using Domain.Exceptions;
+global using FluentValidation;
+global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Mvc;
 global using ServicesAbstraction.Interfaces;
 global using Shared.Dtos.Address;
@@ -17,6 +19,16 @@ namespace Presentation.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             return Guid.TryParse(userId, out var id) ? id : null;
+        }
+
+        protected void CheckValidator<TEntity>(IValidator<TEntity> validator, TEntity entity) where TEntity : class
+        {
+            var check = validator.Validate(entity);
+            if (!check.IsValid)
+            {
+                string errors = string.Join(',', check.Errors.Select(e => e.ErrorMessage));
+                throw new BadRequestException(errors);
+            }
         }
     }
 }

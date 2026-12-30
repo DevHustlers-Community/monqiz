@@ -10,6 +10,7 @@ namespace Domain.Models
         public string? Email { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public bool IsDeleted { get; set; } = false;
+        public HospitalStatus Status { get; set; } = HospitalStatus.Pending;
 
         #region Relations
 
@@ -22,8 +23,5 @@ namespace Domain.Models
         public Address Address { get; set; } = default!;
 
         #endregion Relations
-
-        //.............. status  Hospital
-        public HospitalStatus Status { get; set; } = HospitalStatus.Pending;
     }
 }

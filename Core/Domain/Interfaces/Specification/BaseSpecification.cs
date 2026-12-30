@@ -1,4 +1,4 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace Domain.Interfaces.Specification
 {
@@ -45,11 +45,13 @@ namespace Domain.Interfaces.Specification
         public int Skip { get; private set; }
         public bool IsPagenation { get; private set; }
 
-        public void ApplyPagenation(int pageNumber)
+        public void ApplyPagenation(int pageNumber, int pageSize = 10)
         {
             if (pageNumber <= 0) pageNumber = 1;
+            if (pageSize <= 0) pageSize = 10;
             IsPagenation = true;
-            Skip = (pageNumber - 1) * 10;
+            Take = pageSize;
+            Skip = (pageNumber - 1) * pageSize;
         }
 
         #endregion Pagenation

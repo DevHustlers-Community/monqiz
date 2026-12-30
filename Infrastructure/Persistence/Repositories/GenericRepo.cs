@@ -1,4 +1,4 @@
-﻿namespace Persistence.Repositories
+namespace Persistence.Repositories
 {
     public class GenericRepo<TEntity>(MonqizDbContext _dbContext) : IGenericRepo<TEntity> where TEntity : class
     {
@@ -26,10 +26,13 @@
                 await SpecificationCreateQueries.CreateQuery(specification, set).AsNoTracking().ToListAsync();
         }
 
-        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification)
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification, bool withTracking = true)
         {
             var set = _dbContext.Set<TEntity>();
-            return await SpecificationCreateQueries.CreateQuery(specification, set).FirstOrDefaultAsync();
+            var query = SpecificationCreateQueries.CreateQuery(specification, set);
+            return withTracking
+                ? await query.FirstOrDefaultAsync()
+                : await query.AsNoTracking().FirstOrDefaultAsync();
         }
 
         public async Task<int> GetCountAsync(ISpecification<TEntity> specification)

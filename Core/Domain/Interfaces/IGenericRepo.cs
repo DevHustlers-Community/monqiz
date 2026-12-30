@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.Specification;
+using Domain.Interfaces.Specification;
 
 namespace Domain.Interfaces
 {
@@ -18,7 +18,7 @@ namespace Domain.Interfaces
 
         #region Specification
 
-        Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification);
+        Task<TEntity?> GetByIdAsync(ISpecification<TEntity> specification, bool withTracking = true);
 
         Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity> specification, bool withTracking = false);
 
