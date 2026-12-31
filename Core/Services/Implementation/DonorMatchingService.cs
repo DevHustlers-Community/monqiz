@@ -4,7 +4,7 @@ namespace Services.Implementation
 {
     public class DonorMatchingService(IDonorMatchingRepo _donorMatching) : IDonorMatchingService
     {
-        private Dictionary<BloodType, IEnumerable<BloodType>> compatibility = new Dictionary<BloodType, IEnumerable<BloodType>>
+        private static readonly Dictionary<BloodType, BloodType[]> _compatibility = new()
         {
             [BloodType.A_Positive] = [BloodType.A_Positive, BloodType.A_Negative, BloodType.O_Positive, BloodType.O_Negative],
 
@@ -23,10 +23,12 @@ namespace Services.Implementation
             [BloodType.O_Negative] = [BloodType.O_Negative]
         };
 
-        public async Task<IEnumerable<Guid>> FindMatchingDonorsAsync(Guid addreessId, Guid userId, BloodType blood)
+        public async Task<IEnumerable<Guid>> FindMatchingDonorsAsync(Guid addressId, Guid userId, BloodType blood)
         {
-            var matchingBloods = compatibility[blood];
-            return await _donorMatching.GetAll(userId, addreessId, matchingBloods);
+            if (!_compatibility.TryGetValue(blood, out var matchingBloods))
+                throw new BadRequestException("Invalid blood type.");
+
+            return await _donorMatching.GetAll(userId, addressId, matchingBloods);
         }
     }
 }

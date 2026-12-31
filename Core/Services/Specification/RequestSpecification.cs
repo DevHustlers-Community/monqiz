@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.Specification;
+using Domain.Interfaces.Specification;
 using Shared.Enums;
 
 namespace Services.Specification

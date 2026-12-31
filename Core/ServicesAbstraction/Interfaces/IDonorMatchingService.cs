@@ -4,6 +4,6 @@ namespace ServicesAbstraction.Interfaces
 {
     public interface IDonorMatchingService
     {
-        Task<IEnumerable<Guid>> FindMatchingDonorsAsync(Guid addreessId, Guid userId, BloodType blood);
+        Task<IEnumerable<Guid>> FindMatchingDonorsAsync(Guid addressId, Guid userId, BloodType blood);
     }
 }

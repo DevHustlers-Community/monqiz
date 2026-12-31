@@ -8,10 +8,13 @@ namespace Services.Implementation
         public async Task CreateNotificationToBloodDonationRequest(Guid requestId)
         {
             var specification = new RequestSpecification(requestId);
-            var request = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(specification) ??
+            var request = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(specification, withTracking: false) ??
                 throw new ConflictException("can not be request null");
 
             var users = await _donorMatching.FindMatchingDonorsAsync(request.Hospital.Address.Id, request.CreatorUserId, request.BloodType);
+            if (!users.Any())
+                return;
+
             List<Notifications> listOfNotifications = new List<Notifications>();
             foreach (var user in users)
             {

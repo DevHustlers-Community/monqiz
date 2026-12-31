@@ -9,7 +9,7 @@
             var femaleCutoff = today.AddMonths(-4);
             var bloods = matching.ToArray();
 
-            return await _dbContext.Users.AsNoTracking().Where(e => e.Id != userCreatedId && matching.Contains(e.BloodType) &&
+            return await _dbContext.Users.AsNoTracking().Where(e => e.Id != userCreatedId && bloods.Contains(e.BloodType) &&
                  e.Status == UserStatus.Active && (e.LastDonationDate == null ||
                  (e.Gender == Gender.Male && e.LastDonationDate <= maleCutoff) || (e.Gender == Gender.Female && e.LastDonationDate <= femaleCutoff))
                  && e.Addresses.Any(da => da.AddressId == addressId))
