@@ -4,8 +4,8 @@ namespace Persistence.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Notifications> builder)
         {
-            builder.Property(e => e.Message).HasMaxLength(350);
-            builder.Property(e => e.Title).HasMaxLength(50);
+            builder.Property(e => e.Message).HasMaxLength(1000);
+            builder.Property(e => e.Title).HasMaxLength(150);
             builder.Property(e => e.CreateAt).HasDefaultValueSql("GETUTCDATE()");
             builder.HasOne(e => e.Request).WithMany().HasForeignKey(e => e.RequestId);
 

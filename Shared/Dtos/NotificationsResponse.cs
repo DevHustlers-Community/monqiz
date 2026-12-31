@@ -1,6 +1,6 @@
 ﻿namespace Shared.Dtos
 {
-    public record NotificationsDto
+    public record NotificationsResponse
     {
         public Guid Id { get; init; }
         public string Message { get; init; } = string.Empty;

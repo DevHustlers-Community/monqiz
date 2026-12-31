@@ -1,9 +1,9 @@
-﻿using Shared.Dtos;
+using Shared.Dtos;
 
 namespace ServicesAbstraction.Interfaces
 {
     public interface INotificationPublisher
     {
-        Task PublishAsync(Guid userId, NotificationsDto notifications);
+        Task PublishAsync(Guid userId, NotificationsResponse notifications);
     }
 }

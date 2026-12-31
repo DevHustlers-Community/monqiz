@@ -1,19 +1,19 @@
-﻿using Domain.Interfaces.Specification;
+using Domain.Interfaces.Specification;
 
 namespace Services.Specification.NotificationsSpecification
 {
     internal class NotificationsByUserSpecification : BaseSpecification<Notifications>
     {
         public NotificationsByUserSpecification(Guid userId, bool All = true)
-            : base(e => e.UserId == userId && (All ? true : !e.IsRead))
+            : base(e => e.UserId == userId && (All || !e.IsRead))
         {
-            AddOrderDesc(n => n.CreateAt);
         }
 
-        public NotificationsByUserSpecification(Guid userId, int pageIndex, bool All = true)
+        public NotificationsByUserSpecification(Guid userId, int pageIndex, int pageSize = 10, bool All = true)
             : this(userId, All)
         {
-            ApplyPagenation(pageIndex);
+            AddOrderDesc(n => n.CreateAt);
+            ApplyPagenation(pageIndex, pageSize);
         }
     }
 }
