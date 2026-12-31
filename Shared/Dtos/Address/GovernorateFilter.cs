@@ -1,6 +1,6 @@
 namespace Shared.Dtos.Address
 {
-    public record GovernorateFilter(
+    public sealed record GovernorateFilter(
         int PageIndex = 1,
         int PageSize = 10);
 }

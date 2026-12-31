@@ -1,4 +1,3 @@
-﻿namespace Shared.Dtos.Auth
-{
-    public sealed record ResendOtpRequest(string Email);
-}
+﻿namespace Shared.Dtos.Auth;
+
+public sealed record ResendOtpRequest(string Email);

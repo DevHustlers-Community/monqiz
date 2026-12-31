@@ -227,14 +227,13 @@ namespace Services.Implementation
 
             var acceptances = await _unitOfWork.GetGenericRepo<RequestAcceptance>().GetAllAsync(acceptSpecification);
 
-            var result = acceptances.Select(e => new RequestAcceptanceResponse
-            {
-                DonorFullName = e.User.FullName,
-                DonorPhoneNumber = e.User.PhoneNumber ?? string.Empty,
-                BloodType = e.User.BloodType,
-                Status = e.AcceptanceStatus,
-                CreatedAt = e.CreatedAt
-            }).ToList();
+            var result = acceptances.Select(e => new RequestAcceptanceResponse(
+                e.User.FullName,
+                e.User.PhoneNumber ?? string.Empty,
+                e.User.BloodType,
+                e.AcceptanceStatus,
+                e.CreatedAt
+            )).ToList();
 
             return ApiResponse<IEnumerable<RequestAcceptanceResponse>>
                 .Success(result, "Request acceptances retrieved successfully.");

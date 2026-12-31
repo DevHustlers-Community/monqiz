@@ -1,4 +1,3 @@
-﻿namespace Shared.Dtos.Auth
-{
-    public sealed record RefreshTokenRequest(string RefreshToken);
-}
+﻿namespace Shared.Dtos.Auth;
+
+public sealed record RefreshTokenRequest(string RefreshToken);

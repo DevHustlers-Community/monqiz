@@ -1,6 +1,6 @@
 ﻿namespace Shared.Dtos.Address
 {
-    public record AddressCreateRequest(
+    public sealed record AddressCreateRequest(
         string City,
         string Governorate);
 }

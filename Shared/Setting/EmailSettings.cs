@@ -1,12 +1,9 @@
 namespace Shared.Setting;
 
-public class EmailSettings
-{
-    public string Host { get; set; } = string.Empty;
-    public int Port { get; set; } = 587;
-    public string Username { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    public string FromEmail { get; set; } = string.Empty;
-    public string FromName { get; set; } = "Monqiz";
-    public bool UseSsl { get; set; } = false;
-}
+public sealed record EmailSettings(
+    string Host,
+    int Port,
+    string Password,
+    string FromEmail,
+    string FromName = "Monqiz",
+    bool UseSsl = false);

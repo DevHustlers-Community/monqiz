@@ -1,6 +1,6 @@
 namespace Shared.Dtos.Address
 {
-    public record AddressFilter(
+    public sealed record AddressFilter(
         string? Governorate,
         string? City,
         int PageIndex = 1,

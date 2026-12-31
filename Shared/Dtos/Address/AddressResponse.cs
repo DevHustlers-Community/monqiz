@@ -1,6 +1,6 @@
 ﻿namespace Shared.Dtos.Address
 {
-    public record AddressResponse(
+    public sealed record AddressResponse(
         Guid Id,
         string City,
         string Governorate);

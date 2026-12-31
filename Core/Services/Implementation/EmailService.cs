@@ -40,8 +40,8 @@ public class EmailService(
             : SecureSocketOptions.StartTlsWhenAvailable;
 
         await client.ConnectAsync(settings.Host, settings.Port, secureOption);
-        if (!string.IsNullOrWhiteSpace(settings.Username))
-            await client.AuthenticateAsync(settings.Username, settings.Password);
+        if (!string.IsNullOrWhiteSpace(settings.FromEmail) && !string.IsNullOrWhiteSpace(settings.Password))
+            await client.AuthenticateAsync(settings.FromEmail, settings.Password);
 
         await client.SendAsync(new SendRequest(message));
         await client.DisconnectAsync(true);

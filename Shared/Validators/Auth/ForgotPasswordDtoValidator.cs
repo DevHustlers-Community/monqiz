@@ -1,7 +1,5 @@
 using FluentValidation;
 using Shared.Dtos.Auth;
-using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
 
 namespace Shared.Validators.Auth;
 

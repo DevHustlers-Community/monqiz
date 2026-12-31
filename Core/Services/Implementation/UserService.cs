@@ -33,7 +33,7 @@ namespace Services.Implementation
             return ApiResponse<bool>.Success(true, "Profile image removed successfully.");
         }
 
-        public async Task<ApiResponse<DonorProfileDto>> GetProfile(Guid userId)
+        public async Task<ApiResponse<DonorProfileResponse>> GetProfile(Guid userId)
         {
             var user = await _userManager.Users
                 .AsNoTracking()
@@ -42,29 +42,27 @@ namespace Services.Implementation
                 .FirstOrDefaultAsync(u => u.Id == userId)
                 ?? throw new NotFoundException("User not found.");
 
-            var profile = new DonorProfileDto
-            {
-                Id = user.Id,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                FullName = user.FullName,
-                Email = user.Email ?? string.Empty,
-                PhoneNumber = user.PhoneNumber ?? string.Empty,
-                PictureUrl = user.PictureUrl,
-                BirthDate = user.BirthDate,
-                LastDonationDate = user.LastDonationDate,
-                Gender = user.Gender,
-                BloodType = user.BloodType,
-                Status = user.Status,
-                Addresses = user.Addresses.Select(da => new DonorAddressDto
-                {
-                    Id = da.Address.Id,
-                    City = da.Address.City,
-                    Governorate = da.Address.Governorate
-                }).ToList()
-            };
+            var profile = new DonorProfileResponse(
+                user.Id,
+                user.FirstName,
+                user.LastName,
+                user.FullName,
+                user.Email ?? string.Empty,
+                user.PhoneNumber ?? string.Empty,
+                user.PictureUrl,
+                user.BirthDate,
+                user.LastDonationDate,
+                user.Gender,
+                user.BloodType,
+                user.Status,
+                user.Addresses.Select(da => new DonorAddressResponse(
+                    da.Address.Id,
+                    da.Address.City,
+                    da.Address.Governorate
+                )).ToList()
+            );
 
-            return ApiResponse<DonorProfileDto>.Success(profile);
+            return ApiResponse<DonorProfileResponse>.Success(profile);
         }
 
         public async Task<ApiResponse<bool>> UpdateProfile(Guid userId, UpdateDonorProfileRequest request)

@@ -1,10 +1,9 @@
-using Domain.Exceptions;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using ServicesAbstraction.Exceptions;
 using Shared.Dtos.Result;
 
-namespace Persistence
+namespace Monqiz.Api
 {
     public sealed class GlobalExceptionMiddleware
         (RequestDelegate next, ILogger<GlobalExceptionMiddleware> _logger)

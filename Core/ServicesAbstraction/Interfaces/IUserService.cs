@@ -10,7 +10,7 @@ namespace ServicesAbstraction.Interfaces
 
         Task<ApiResponse<bool>> DeleteProfileImage(Guid userId);
 
-        Task<ApiResponse<DonorProfileDto>> GetProfile(Guid userId);
+        Task<ApiResponse<DonorProfileResponse>> GetProfile(Guid userId);
 
         Task<ApiResponse<bool>> UpdateProfile(Guid userId, UpdateDonorProfileRequest request);
 

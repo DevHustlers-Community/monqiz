@@ -1,17 +1,10 @@
 using Shared.Enums;
 
-namespace Shared.Dtos.Request
-{
-    public class RequestCreateRequest
-    {
-        public BloodType BloodType { get; set; }
+namespace Shared.Dtos.Request;
 
-        public int UnitsNeeded { get; set; }
-
-        public DateTime? RequiredDate { get; set; }
-
-        public string? Details { get; set; }
-
-        public Guid HospitalId { get; set; }
-    }
-}
+public sealed record RequestCreateRequest(
+    BloodType BloodType,
+    int UnitsNeeded,
+    DateTime? RequiredDate,
+    string? Details,
+    Guid HospitalId);

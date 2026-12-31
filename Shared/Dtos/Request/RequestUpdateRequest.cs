@@ -1,15 +1,9 @@
 using Shared.Enums;
 
-namespace Shared.Dtos.Request
-{
-    public class RequestUpdateRequest
-    {
-        public BloodType BloodType { get; set; }
+namespace Shared.Dtos.Request;
 
-        public int UnitsNeeded { get; set; }
-
-        public DateTime? RequiredDate { get; set; }
-
-        public string? Details { get; set; }
-    }
-}
+public sealed record RequestUpdateRequest(
+    BloodType BloodType,
+    int UnitsNeeded,
+    DateTime? RequiredDate,
+    string? Details);

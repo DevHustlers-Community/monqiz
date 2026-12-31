@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Persistence.Data;
 using Persistence.Repositories;
@@ -47,25 +48,21 @@ namespace Monqiz.Api
             Services.AddScoped<IAuthService, AuthService>();
             Services.AddSingleton<IEmailTemplateService, HandlebarsTemplateService>();
             Services.AddScoped<IEmailService, EmailService>();
+            Services.AddScoped<IOtpService, OtpService>();
 
             Services.Configure<EmailSettings>(Configuration.GetSection("EmailSettings"));
-            Services.Configure<JWT>(options =>
+            Services.AddSingleton<IOptions<JWT>>(_ =>
             {
                 var jwtSection = Configuration.GetSection("Jwt");
-                options.Issuer = jwtSection["Issuer"] ?? string.Empty;
-                options.Audience = jwtSection["Audience"] ?? string.Empty;
-                options.SecretKey = jwtSection["SecretKey"] ?? jwtSection["Key"] ?? string.Empty;
-                if (double.TryParse(jwtSection["ExpirationInMinutes"] ?? jwtSection["DurationInMinutes"], out var exp))
-                    options.ExpirationInMinutes = exp;
+                var issuer = jwtSection["Issuer"] ?? string.Empty;
+                var audience = jwtSection["Audience"] ?? string.Empty;
+                var secretKey = jwtSection["SecretKey"] ?? jwtSection["Key"] ?? string.Empty;
+                double.TryParse(jwtSection["ExpirationInMinutes"] ?? jwtSection["DurationInMinutes"], out var exp);
+                return Options.Create(new JWT(issuer, audience, secretKey, exp));
             });
 
             // Password Security
             Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-            Services.AddScoped<IPasswordService, PasswordService>();
-
-            // JWT Token Service
-            Services.AddScoped<ITokenService, TokenService>();
-            Services.AddScoped<IOtpService, OtpService>();
 
             // Validators
             Services.AddScoped<IValidator<AddressFilter>, AddressFilterValidator>();

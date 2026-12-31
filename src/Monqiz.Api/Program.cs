@@ -1,6 +1,6 @@
 using Domain.Interfaces;
 using FluentValidation;
-using Persistence;
+using Microsoft.OpenApi;
 using Presentation.Hubs;
 using Scalar.AspNetCore;
 using Shared.Validators.Auth;
@@ -17,7 +17,29 @@ public class Program
 
         builder.Services.AddMyServices(builder.Configuration);
         builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+        builder.Services.AddOpenApi(options =>
+        {
+            options.AddDocumentTransformer((document, context, cancellationToken) =>
+            {
+                document.Components ??= new OpenApiComponents();
+                document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+                document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Enter your JWT token"
+                };
+
+                document.Security ??= [];
+                document.Security.Add(new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                });
+
+                return Task.CompletedTask;
+            });
+        });
 
         builder.Services.AddMemoryCache();
 

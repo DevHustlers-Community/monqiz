@@ -1,9 +1,5 @@
 using Shared.Enums;
 
-namespace Shared.Dtos.Request
-{
-    public class UpdateAcceptanceStatusRequest
-    {
-        public DonationStatus Status { get; set; }
-    }
-}
+namespace Shared.Dtos.Request;
+
+public sealed record UpdateAcceptanceStatusRequest(DonationStatus Status);

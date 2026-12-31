@@ -2,7 +2,7 @@ using Shared.Enums;
 
 namespace Shared.Dtos.Auth;
 
-public record RegisterRequest(
+public sealed record RegisterRequest(
     string FirstName,
     string LastName,
     string Email,

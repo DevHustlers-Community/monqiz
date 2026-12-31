@@ -1,4 +1,4 @@
-﻿namespace Domain.Exceptions
+﻿namespace ServicesAbstraction.Exceptions
 {
     public class BadRequestException(string message) : Exception(message);
 }

@@ -1,10 +1,7 @@
-﻿namespace Shared.Setting
-{
-    public class JWT
-    {
-        public string Issuer { get; set; } = string.Empty;
-        public string Audience { get; set; } = string.Empty;
-        public string SecretKey { get; set; } = string.Empty;
-        public double ExpirationInMinutes { get; set; }
-    }
-}
+﻿namespace Shared.Setting;
+
+public sealed record JWT(
+    string Issuer,
+    string Audience,
+    string SecretKey,
+    double ExpirationInMinutes);
