@@ -1,4 +1,4 @@
-﻿namespace Shared.Dtos
+﻿namespace Shared.Dtos.Notifications
 {
     public record NotificationsResponse
     {

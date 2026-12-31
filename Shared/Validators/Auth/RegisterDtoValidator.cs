@@ -4,7 +4,7 @@ using Shared.Enums;
 
 namespace Shared.Validators.Auth;
 
-public class RegisterDtoValidator : AbstractValidator<RegisterDto>
+public class RegisterDtoValidator : AbstractValidator<RegisterRequest>
 {
     public RegisterDtoValidator()
     {

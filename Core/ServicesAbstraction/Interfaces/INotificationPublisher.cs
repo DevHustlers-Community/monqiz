@@ -1,4 +1,4 @@
-using Shared.Dtos;
+using Shared.Dtos.Notifications;
 
 namespace ServicesAbstraction.Interfaces
 {

@@ -1,6 +1,6 @@
 namespace Presentation.Controllers
 {
-    public class addressesController(
+    public class AddressesController(
         IAddressService _addressService,
         IValidator<AddressFilter> _validatorAddressFilter,
         IValidator<GovernorateFilter> _validatorGovernorateFilter,

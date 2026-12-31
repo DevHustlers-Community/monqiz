@@ -4,31 +4,16 @@ using System.Text.RegularExpressions;
 
 namespace Shared.Validators.Auth;
 
-public class LoginDtoValidator : AbstractValidator<LoginDto>
+public class LoginDtoValidator : AbstractValidator<LoginRequest>
 {
     public LoginDtoValidator()
     {
-        RuleFor(x => x.EmailOrPhone)
+        RuleFor(x => x.Email)
            .NotEmpty()
-           .Must(BeValidEmailOrEgyptianPhone)
-           .WithMessage("Please enter a valid email or Egyptian phone number.");
+           .EmailAddress()
+           .MaximumLength(100);
 
         RuleFor(x => x.Password)
             .NotEmpty();
-    }
-
-    private static bool BeValidEmailOrEgyptianPhone(string identifier)
-    {
-        if (string.IsNullOrWhiteSpace(identifier))
-            return false;
-
-        var isEmail = new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
-            .IsValid(identifier);
-
-        var isEgyptianPhone = Regex.IsMatch(
-            identifier,
-            @"^01[0125][0-9]{8}$");
-
-        return isEmail || isEgyptianPhone;
     }
 }

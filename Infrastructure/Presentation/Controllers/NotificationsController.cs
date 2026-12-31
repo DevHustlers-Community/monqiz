@@ -1,4 +1,3 @@
-using Shared.Dtos;
 using Shared.Dtos.Notifications;
 
 namespace Presentation.Controllers

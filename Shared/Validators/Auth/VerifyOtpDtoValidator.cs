@@ -3,12 +3,14 @@ using Shared.Dtos.Auth;
 
 namespace Shared.Validators.Auth;
 
-public class VerifyOtpDtoValidator : AbstractValidator<VerifyOtpDto>
+public class VerifyOtpDtoValidator : AbstractValidator<VerifyOtpRequest>
 {
     public VerifyOtpDtoValidator()
     {
         RuleFor(x => x.Recipient)
-            .NotEmpty();
+            .NotEmpty()
+            .EmailAddress()
+            .MaximumLength(100);
 
         RuleFor(x => x.Otp)
             .NotEmpty()

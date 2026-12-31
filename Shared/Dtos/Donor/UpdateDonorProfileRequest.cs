@@ -1,15 +1,15 @@
 using Shared.Enums;
 
-namespace Shared.Dtos.Auth;
+namespace Shared.Dtos.Donor;
 
-public class RegisterDto
+public class UpdateDonorProfileRequest
 {
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
     public DateOnly BirthDate { get; set; }
+    public DateOnly? LastDonationDate { get; set; }
     public Gender Gender { get; set; }
     public BloodType BloodType { get; set; }
+    public UserStatus Status { get; set; }
 }

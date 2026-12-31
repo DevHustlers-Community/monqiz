@@ -1,4 +1,5 @@
 using Riok.Mapperly.Abstractions;
+using Shared.Dtos.Notifications;
 
 namespace Services.MappingProfiles
 {

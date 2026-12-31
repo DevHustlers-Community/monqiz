@@ -4,7 +4,7 @@ using Shared.Dtos.Donor;
 namespace Shared.Validators.Donor;
 
 public class UpdateDonationAddressesDtoValidator
-    : AbstractValidator<UpdateDonationAddressesDto>
+    : AbstractValidator<UpdateDonationAddressesRequest>
 {
     public UpdateDonationAddressesDtoValidator()
     {

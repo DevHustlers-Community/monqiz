@@ -3,7 +3,7 @@ using Shared.Dtos.Hospital;
 namespace Presentation.Controllers
 {
     [Authorize]
-    public class hospitalsController(
+    public class HospitalsController(
         IHospitalService _hospitalService,
         IValidator<HospitalFilter> _hospitalFilterValidator,
         IValidator<PendingHospitalFilter> _pendingHospitalFilterValidator,

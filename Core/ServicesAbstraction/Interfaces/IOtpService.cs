@@ -2,7 +2,9 @@ namespace ServicesAbstraction.Interfaces;
 
 public interface IOtpService
 {
-    string GenerateOtp(string recipient);
+    Task<string> CreateOtp(Guid userId, string email);
 
-    bool VerifyOtp(string recipient, string otp);
+    Task SendOtp(Guid userId, string email, bool isResetPassword = false);
+
+    Task<bool> VerifyOtp(Guid userId, string otp, bool confirmEmail = false);
 }

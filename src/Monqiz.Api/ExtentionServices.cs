@@ -11,8 +11,10 @@ using Persistence.Repositories;
 using Presentation.RealTime;
 using Services.Implementation;
 using ServicesAbstraction.Interfaces;
+using ServicesAbstraction.Interfaces.Email;
 using Shared.Dtos.Address;
 using Shared.Dtos.Result;
+using Shared.Setting;
 using Shared.Validators.Address;
 using System.Text;
 
@@ -33,12 +35,29 @@ namespace Monqiz.Api
             Services.AddScoped<IDataSeeding, DataSeeding>();
             Services.AddScoped<IDonorMatchingRepo, DonorMatchingRepo>();
             Services.AddScoped<INotificationRepo, NotificationRepo>();
+            Services.AddScoped<IRefreshTokenRepo, RefreshTokenRepo>();
 
             Services.AddScoped<IHospitalService, HospitalService>();
             Services.AddScoped<IAddressService, AddressService>();
             Services.AddScoped<IRequestService, RequestService>();
             Services.AddScoped<INotificationService, NotificationService>();
             Services.AddScoped<IDonorMatchingService, DonorMatchingService>();
+            Services.AddScoped<IFileService, FileService>();
+            Services.AddScoped<IUserService, UserService>();
+            Services.AddScoped<IAuthService, AuthService>();
+            Services.AddSingleton<IEmailTemplateService, HandlebarsTemplateService>();
+            Services.AddScoped<IEmailService, EmailService>();
+
+            Services.Configure<EmailSettings>(Configuration.GetSection("EmailSettings"));
+            Services.Configure<JWT>(options =>
+            {
+                var jwtSection = Configuration.GetSection("Jwt");
+                options.Issuer = jwtSection["Issuer"] ?? string.Empty;
+                options.Audience = jwtSection["Audience"] ?? string.Empty;
+                options.SecretKey = jwtSection["SecretKey"] ?? jwtSection["Key"] ?? string.Empty;
+                if (double.TryParse(jwtSection["ExpirationInMinutes"] ?? jwtSection["DurationInMinutes"], out var exp))
+                    options.ExpirationInMinutes = exp;
+            });
 
             // Password Security
             Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

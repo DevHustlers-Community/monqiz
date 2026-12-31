@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using Presentation.Hubs;
-using Shared.Dtos;
+using Shared.Dtos.Notifications;
 
 namespace Presentation.RealTime
 {

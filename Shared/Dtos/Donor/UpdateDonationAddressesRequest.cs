@@ -1,6 +1,6 @@
 namespace Shared.Dtos.Donor;
 
-public class UpdateDonationAddressesDto
+public class UpdateDonationAddressesRequest
 {
     public List<Guid> AddressIds { get; set; } = [];
 }

@@ -5,7 +5,7 @@ using Shared.Enums;
 namespace Shared.Validators.Donor;
 
 public class UpdateDonorProfileDtoValidator
-    : AbstractValidator<UpdateDonorProfileDto>
+    : AbstractValidator<UpdateDonorProfileRequest>
 {
     public UpdateDonorProfileDtoValidator()
     {
