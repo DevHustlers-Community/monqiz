@@ -1,22 +1,17 @@
-﻿using Shared.Enums;
-using System.ComponentModel.DataAnnotations;
+using Shared.Enums;
 
 namespace Shared.Dtos.Request
 {
-    public class RequestCreateOrUpdateDto
+    public class RequestCreateRequest
     {
-        [Required]
         public BloodType BloodType { get; set; }
 
-        [Required, Range(1, 10, ErrorMessage = "Range is between 1 to 10")]
         public int UnitsNeeded { get; set; }
 
         public DateTime? RequiredDate { get; set; }
 
-        [MaxLength(200)]
         public string? Details { get; set; }
 
-        [Required]
         public Guid HospitalId { get; set; }
     }
 }

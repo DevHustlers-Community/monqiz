@@ -6,10 +6,10 @@ namespace Services.MappingProfiles
     [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.None)]
     public static partial class RequestMapper
     {
-        public static partial Request ToRequest(this RequestDetailsDto request);
+        public static partial Request ToRequest(this RequestDetailsResponse request);
 
-        public static partial Request ToRequest(this RequestCreateOrUpdateDto request);
+        public static partial Request ToRequest(this RequestCreateRequest request);
 
-        public static partial RequestDetailsDto ToRequestDto(this Request request);
+        public static partial RequestDetailsResponse ToRequestDto(this Request request);
     }
 }

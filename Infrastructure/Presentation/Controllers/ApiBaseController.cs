@@ -1,12 +1,5 @@
-global using Domain.Exceptions;
-global using FluentValidation;
-global using Microsoft.AspNetCore.Authorization;
-global using Microsoft.AspNetCore.Mvc;
-global using ServicesAbstraction.Interfaces;
-global using Shared.Dtos.Address;
-global using Shared.Dtos.Result;
-global using Shared.Enums;
-global using System.Security.Claims;
+using Domain.Exceptions;
+using System.Security.Claims;
 
 namespace Presentation.Controllers
 {
@@ -14,16 +7,18 @@ namespace Presentation.Controllers
     [Route("api/[controller]")]
     public class ApiBaseController : ControllerBase
     {
-        protected internal Guid? GetCurrentUserId()
+        protected Guid GetCurrentUserId()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(userId, out Guid id))
+                throw new UnauthorizedAccessException();
 
-            return Guid.TryParse(userId, out var id) ? id : null;
+            return id;
         }
 
-        protected void CheckValidator<TEntity>(IValidator<TEntity> validator, TEntity entity) where TEntity : class
+        protected void CheckValidator<TEntity>(IValidator<TEntity> _validator, TEntity entity) where TEntity : class
         {
-            var check = validator.Validate(entity);
+            var check = _validator.Validate(entity);
             if (!check.IsValid)
             {
                 string errors = string.Join(',', check.Errors.Select(e => e.ErrorMessage));

@@ -1,5 +1,4 @@
 using Domain.Models;
-using FluentValidation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -44,7 +43,6 @@ public class UsersController : ApiBaseController
 
         if (user is null)
             return NotFound(new { message = "User not found." });
-
 
         var profile = new DonorProfileDto
         {

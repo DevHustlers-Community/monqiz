@@ -1,5 +1,6 @@
 using Domain.Interfaces;
 using Domain.Models;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -8,7 +9,6 @@ using Microsoft.IdentityModel.Tokens;
 using Persistence.Data;
 using Persistence.Repositories;
 using Presentation.RealTime;
-using FluentValidation;
 using Services.Implementation;
 using ServicesAbstraction.Interfaces;
 using Shared.Dtos.Address;
@@ -47,7 +47,7 @@ namespace Monqiz.Api
             // JWT Token Service
             Services.AddScoped<ITokenService, TokenService>();
             Services.AddScoped<IOtpService, OtpService>();
-            
+
             // Validators
             Services.AddScoped<IValidator<AddressFilter>, AddressFilterValidator>();
 
@@ -55,7 +55,7 @@ namespace Monqiz.Api
             Services.AddSignalR();
             Services.AddScoped<INotificationPublisher, NotificationsPublisher>();
         }
-        
+
         private static void AddDataService(this IServiceCollection Services, IConfiguration Configuration)
         {
             Services.AddDbContext<MonqizDbContext>(options =>

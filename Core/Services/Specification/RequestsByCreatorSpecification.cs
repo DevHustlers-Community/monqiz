@@ -1,4 +1,4 @@
-﻿using Domain.Interfaces.Specification;
+using Domain.Interfaces.Specification;
 
 namespace Services.Specification
 {
@@ -7,14 +7,14 @@ namespace Services.Specification
         public RequestsByCreatorSpecification(Guid userId) :
             base(r => r.CreatorUserId == userId)
         {
+        }
+
+        public RequestsByCreatorSpecification(Guid userId, int pageIndex, int pageSize) : this(userId)
+        {
             AddIncluding(r => r.Hospital);
             AddIncluding(r => r.Hospital.Address);
             AddOrderDesc(r => r.CreatedAt);
-        }
-
-        public RequestsByCreatorSpecification(Guid userId, int pageIndex) : this(userId)
-        {
-            ApplyPagenation(pageIndex);
+            ApplyPagenation(pageIndex, pageSize);
         }
     }
 }

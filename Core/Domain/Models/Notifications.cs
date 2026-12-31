@@ -23,5 +23,3 @@ namespace Domain.Models
         #endregion Relations
     }
 }
-
-                            
