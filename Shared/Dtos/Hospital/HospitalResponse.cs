@@ -3,8 +3,8 @@
 namespace Shared.Dtos.Hospital;
 
 public sealed record HospitalResponse(Guid Id,
-    string PhoneNumber,
+    string? PhoneNumber,
     string LocationUrl,
-    string Email,
+    string? Email,
     string Name,
     AddressResponse Address);

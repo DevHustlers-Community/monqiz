@@ -3,7 +3,8 @@ using Shared.Enums;
 
 namespace Services.Implementation
 {
-    public class RequestService(IUnitOfWork _unitOfWork, INotificationService _notification) : IRequestService
+    public class RequestService(IUnitOfWork _unitOfWork, INotificationService _notification,
+        IDonorMatchingService _donorService) : IRequestService
     {
         public async Task<ApiResponse<RequestDetailsResponse>> CreateRequestAsync(RequestCreateRequest request, Guid userId)
         {
@@ -167,6 +168,9 @@ namespace Services.Implementation
             if (existingAcceptance is not null)
                 throw new ConflictException("You have already accepted this request.");
 
+            if (!_donorService.CanDonorAsync(request.BloodType, user.BloodType))
+                throw new BadRequestException("You are not a compatible donor for this request.");
+
             if (user.LastDonationDate is not null)
             {
                 var LastDonationDate = user.LastDonationDate.Value.AddMonths(user.Gender == Gender.Male ? 3 : 4);
@@ -232,7 +236,8 @@ namespace Services.Implementation
                 e.User.PhoneNumber ?? string.Empty,
                 e.User.BloodType,
                 e.AcceptanceStatus,
-                e.CreatedAt
+                e.CreatedAt,
+                e.UserId
             )).ToList();
 
             return ApiResponse<IEnumerable<RequestAcceptanceResponse>>

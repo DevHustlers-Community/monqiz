@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Shared.Dtos.Donor;
@@ -70,15 +70,11 @@ namespace Services.Implementation
             var user = await _userManager.FindByIdAsync(userId.ToString())
                 ?? throw new NotFoundException("User not found.");
 
-            if (user.Status == UserStatus.Suspended && request.Status != user.Status)
+            if (user.Status == UserStatus.Suspended)
                 throw new BadRequestException("A suspended account cannot change its status.");
 
-            if (request.Status != user.Status && request.Status is UserStatus.Active or UserStatus.Suspended)
-            {
-                throw new BadRequestException(request.Status == UserStatus.Active
-                    ? "Account activation must be completed through OTP verification."
-                    : "Only an administrator can suspend an account.");
-            }
+            if (user.Status == UserStatus.Inactive)
+                throw new BadRequestException("Account activation must be completed through OTP verification.");
 
             var normalizedPhone = request.PhoneNumber.Trim();
             var phoneExists = await _userManager.Users
@@ -95,7 +91,6 @@ namespace Services.Implementation
             user.LastDonationDate = request.LastDonationDate;
             user.Gender = request.Gender;
             user.BloodType = request.BloodType;
-            user.Status = request.Status;
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)

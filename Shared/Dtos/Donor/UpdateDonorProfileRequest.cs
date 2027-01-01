@@ -9,5 +9,4 @@ public sealed record UpdateDonorProfileRequest(
     DateOnly BirthDate,
     DateOnly? LastDonationDate,
     Gender Gender,
-    BloodType BloodType,
-    UserStatus Status);
+    BloodType BloodType);

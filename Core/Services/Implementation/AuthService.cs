@@ -27,7 +27,7 @@ namespace Services.Implementation
             if (!flag.Succeeded) throw new BadRequestException("Email or Password is incorrect.");
 
             if (!user.EmailConfirmed || user.Status != UserStatus.Active)
-                throw new UnauthenticationException("Account isn't Verified");
+                throw new ForbiddenException("Account isn't Verified");
 
             var Token = await CreateTokenAsync(user);
             string RefreshToken = CreateRefreshToken();

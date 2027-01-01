@@ -51,6 +51,19 @@ namespace Monqiz.Api
             Services.AddScoped<IOtpService, OtpService>();
 
             Services.Configure<EmailSettings>(Configuration.GetSection("EmailSettings"));
+            Services.AddSingleton<IOptions<Admin>>(_ =>
+            {
+                var adminSection = Configuration.GetSection("Admin");
+                return Options.Create(new Admin
+                {
+                    Email = adminSection["Email"]!,
+                    Password = adminSection["Password"]!,
+                    FirstName = adminSection["FirstName"]!,
+                    LastName = adminSection["LastName"]!,
+                    PhoneNumber = adminSection["PhoneNumber"]!,
+                    UserName = adminSection["UserName"]!
+                });
+            });
             Services.AddSingleton<IOptions<JWT>>(_ =>
             {
                 var jwtSection = Configuration.GetSection("Jwt");

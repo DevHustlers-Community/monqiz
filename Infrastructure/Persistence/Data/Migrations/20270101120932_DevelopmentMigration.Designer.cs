@@ -12,7 +12,7 @@ using Persistence.Data;
 namespace Persistence.Data.Migrations
 {
     [DbContext(typeof(MonqizDbContext))]
-    [Migration("20261231183733_DevelopmentMigration")]
+    [Migration("20270101120932_DevelopmentMigration")]
     partial class DevelopmentMigration
     {
         /// <inheritdoc />

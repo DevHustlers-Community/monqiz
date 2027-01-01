@@ -17,7 +17,8 @@ namespace Services.Specification
                 AddIncluding(e => e.RequestAcceptances);
         }
 
-        public RequestSpecification(BloodType? blood) : base(e => blood == null || e.BloodType == blood)
+        public RequestSpecification(BloodType? blood) : base(e => (blood == null || e.BloodType == blood)
+            && e.Status == RequestStatus.Approved)
         {
         }
 

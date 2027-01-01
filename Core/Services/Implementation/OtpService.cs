@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Hosting;
 using ServicesAbstraction.Interfaces.Email;
 using Shared.Dtos.Mail;
 using Shared.Setting;
@@ -42,9 +41,6 @@ public class OtpService(IMemoryCache _cache, IConfiguration _config,
     public async Task SendOtp(Guid userId, string email, bool isResetPassword = false)
     {
         var otp = await CreateOtp(userId, email);
-        var targetEmail = _environment.IsDevelopment() && !string.IsNullOrWhiteSpace(_config["Admin:Email"])
-            ? _config["Admin:Email"]!
-            : email;
 
         var fullName = await _userManager.Users
             .AsNoTracking()
@@ -58,9 +54,9 @@ public class OtpService(IMemoryCache _cache, IConfiguration _config,
             (int)Ttl.TotalMinutes);
 
         if (isResetPassword)
-            await _emailService.SendResetPasswordAsync(targetEmail, "Monqiz - Password Reset Code", model);
+            await _emailService.SendResetPasswordAsync(email, "Monqiz - Password Reset Code", model);
         else
-            await _emailService.SendOtpAsync(targetEmail, "Monqiz - Your Verification Code", model);
+            await _emailService.SendOtpAsync(email, "Monqiz - Your Verification Code", model);
     }
 
     public async Task<bool> VerifyOtp(Guid userId, string otp, bool confirmEmail = false)

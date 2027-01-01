@@ -61,7 +61,7 @@ public class AuthController(
         return Ok(result);
     }
 
-    [HttpPost("forgot-password")]
+    [HttpPost("forget-password")]
     public async Task<IActionResult> ForgotPassword(ForgetPasswordRequest request)
     {
         CheckValidator(_forgotPasswordValidator, request);

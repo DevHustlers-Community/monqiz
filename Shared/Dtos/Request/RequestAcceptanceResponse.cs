@@ -7,4 +7,5 @@ public sealed record RequestAcceptanceResponse(
     string DonorPhoneNumber,
     BloodType BloodType,
     DonationStatus Status,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    Guid DonorId);

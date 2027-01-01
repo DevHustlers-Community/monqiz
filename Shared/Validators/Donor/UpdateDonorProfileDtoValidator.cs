@@ -34,7 +34,5 @@ public class UpdateDonorProfileDtoValidator
         RuleFor(x => x.BloodType)
             .IsInEnum()
             .NotEqual(BloodType.Unknown);
-
-        RuleFor(x => x.Status).IsInEnum();
     }
 }

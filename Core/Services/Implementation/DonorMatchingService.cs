@@ -23,6 +23,13 @@ namespace Services.Implementation
             [BloodType.O_Negative] = [BloodType.O_Negative]
         };
 
+        public bool CanDonorAsync(BloodType patientBlood, BloodType donorBlood)
+        {
+            if (!_compatibility.TryGetValue(patientBlood, out var matchingBloods))
+                throw new BadRequestException("Invalid blood type.");
+            return matchingBloods.Contains(donorBlood);
+        }
+
         public async Task<IEnumerable<Guid>> FindMatchingDonorsAsync(Guid addressId, Guid userId, BloodType blood)
         {
             if (!_compatibility.TryGetValue(blood, out var matchingBloods))
