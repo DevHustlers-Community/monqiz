@@ -1,5 +1,6 @@
 using Domain.Interfaces;
 using FluentValidation;
+using Hangfire;
 using Microsoft.OpenApi;
 using Presentation.Hubs;
 using Scalar.AspNetCore;
@@ -59,6 +60,7 @@ public class Program
         {
             app.MapOpenApi();
             app.MapScalarApiReference();
+            app.UseHangfireDashboard("/hangfire");
         }
         app.UseStaticFiles();
         app.UseHttpsRedirection();

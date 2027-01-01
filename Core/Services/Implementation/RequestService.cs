@@ -1,10 +1,12 @@
+using Hangfire;
 using Shared.Dtos.Request;
 using Shared.Enums;
 
 namespace Services.Implementation
 {
     public class RequestService(IUnitOfWork _unitOfWork, INotificationService _notification,
-        IDonorMatchingService _donorService) : IRequestService
+        IDonorMatchingService _donorService, IHospitalService _hospitalService,
+        IBackgroundJobClient _backgroundJobClient) : IRequestService
     {
         public async Task<ApiResponse<RequestDetailsResponse>> CreateRequestAsync(RequestCreateRequest request, Guid userId)
         {
@@ -18,6 +20,12 @@ namespace Services.Implementation
             if (user.Status != UserStatus.Active)
                 throw new ForbiddenException("This user is not active");
 
+            ExisitRequestWithHospitalAndUserAndBloodType specificationExisting = new(request.HospitalId, userId, request.BloodType);
+            var existingCount = await _unitOfWork.GetGenericRepo<Request>().GetCountAsync(specificationExisting);
+
+            if (existingCount > 0)
+                throw new ConflictException("You have already created a request for the same hospital and blood type.");
+
             Request originRequest = RequestMapper.ToRequest(request);
             originRequest.CreatorUserId = userId;
             originRequest.HospitalId = hospital.Id;
@@ -27,10 +35,43 @@ namespace Services.Implementation
             await _unitOfWork.GetGenericRepo<Request>().AddAsync(originRequest);
             await _unitOfWork.SaveChanagesAsync();
 
-            await _notification.CreateNotificationToBloodDonationRequest(originRequest.Id);
+            _backgroundJobClient.Enqueue<INotificationService>(x =>
+            x.CreateNotificationToBloodDonationRequest(originRequest.Id));
 
             var result = RequestMapper.ToRequestDto(originRequest);
             return ApiResponse<RequestDetailsResponse>.Success(result, "The request has been successfull created.");
+        }
+
+        public async Task<ApiResponse<RequestDetailsResponse>> CreateRequestByUserAsync(RequestCreateByUserRequest request, Guid userId)
+        {
+            var hospitalId = await _hospitalService.CreateByUserAsync(request.Hospital, userId);
+
+            ExisitRequestWithHospitalAndUserAndBloodType specificationExisting = new(hospitalId, userId, request.BloodType);
+            var existingCount = await _unitOfWork.GetGenericRepo<Request>().GetCountAsync(specificationExisting);
+
+            if (existingCount > 0)
+                throw new ConflictException("You have already created a request for the same hospital and blood type.");
+
+            var originRequest = new Request
+            {
+                BloodType = request.BloodType,
+                UnitsNeeded = request.UnitsNeeded,
+                RequiredDate = request.RequiredDate,
+                Details = request.Details,
+                HospitalId = hospitalId,
+                CreatorUserId = userId,
+                Status = RequestStatus.Pending
+            };
+
+            await _unitOfWork.GetGenericRepo<Request>().AddAsync(originRequest);
+            await _unitOfWork.SaveChanagesAsync();
+
+            var specification = new RequestSpecification(originRequest.Id);
+            var savedRequest = await _unitOfWork.GetGenericRepo<Request>().GetByIdAsync(specification, withTracking: false)
+                ?? originRequest;
+
+            var result = RequestMapper.ToRequestDto(savedRequest);
+            return ApiResponse<RequestDetailsResponse>.Success(result, "The request has been successfully created.");
         }
 
         public async Task<ApiResponse<bool>> DeleteRequestAsync(Guid id, Guid userId)
@@ -79,6 +120,20 @@ namespace Services.Implementation
             var pagenation = new PagenatedResult<RequestDetailsResponse>(filter.PageIndex, result.Length, totalCount, result);
             return ApiResponse<PagenatedResult<RequestDetailsResponse>>.Success(pagenation,
                 "Requests have been successfully retrieved.");
+        }
+
+        public async Task<ApiResponse<PagenatedResult<RequestDetailsResponse>>> GetPendingRequestsAsync(RequestPaginationFilter filter)
+        {
+            var specification = new PendingRequestsSpecification(filter.PageIndex, filter.PageSize);
+            var requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specification);
+            var result = requests.Select(RequestMapper.ToRequestDto).ToArray();
+
+            var totalSpecification = new PendingRequestsSpecification();
+            var totalCount = await _unitOfWork.GetGenericRepo<Request>().GetCountAsync(totalSpecification);
+
+            var pagination = new PagenatedResult<RequestDetailsResponse>(filter.PageIndex, filter.PageSize, totalCount, result);
+            return ApiResponse<PagenatedResult<RequestDetailsResponse>>.Success(pagination,
+                "Pending requests have been successfully retrieved.");
         }
 
         public async Task<ApiResponse<RequestDetailsResponse>> GetByIdAsync(Guid id)
@@ -186,6 +241,22 @@ namespace Services.Implementation
             await _unitOfWork.GetGenericRepo<RequestAcceptance>().AddAsync(requestAcceptence);
             await _unitOfWork.SaveChanagesAsync();
             return ApiResponse<bool>.Success(true, "The donation has been successfully accepted.");
+        }
+
+        public async Task<ApiResponse<bool>> CancelAcceptanceAsync(Guid requestId, Guid userId)
+        {
+            var specification = new RequestAcceptanceByIdSpecification(requestId, userId);
+            var acceptance = await _unitOfWork.GetGenericRepo<RequestAcceptance>()
+                .GetByIdAsync(specification)
+                ?? throw new NotFoundException("Request acceptance not found.");
+
+            if (acceptance.AcceptanceStatus != DonationStatus.Accepted)
+                throw new ConflictException("Only accepted donations can be cancelled.");
+
+            acceptance.AcceptanceStatus = DonationStatus.Cancelled;
+            await _unitOfWork.SaveChanagesAsync();
+
+            return ApiResponse<bool>.Success(true, "Your donation acceptance has been cancelled.");
         }
 
         public async Task<ApiResponse<bool>> UpdateStatus(Guid requestId, Guid userId,

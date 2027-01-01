@@ -1,9 +1,16 @@
+using Hangfire;
+using Microsoft.Extensions.Configuration;
+using ServicesAbstraction.Interfaces.Email;
 using Shared.Dtos.Hospital;
+using Shared.Dtos.Mail;
 using Shared.Enums;
 
 namespace Services.Implementation
 {
-    public class HospitalService(IUnitOfWork _unitOfWork) : IHospitalService
+    public class HospitalService(
+        IUnitOfWork _unitOfWork,
+        IBackgroundJobClient _backgroundJobClient,
+        IConfiguration _configuration, IRequestRepo _requestRepo) : IHospitalService
     {
         public async Task<ApiResponse<HospitalResponse>> CreateAsync(HospitalCreateRequest request)
         {
@@ -40,13 +47,21 @@ namespace Services.Implementation
             return ApiResponse<HospitalResponse>.Success(result, "The request has been successfully created.");
         }
 
-        public async Task<ApiResponse<HospitalResponse>> CreateByUserAsync(HospitalCreateRequest request)
+        public async Task<Guid> CreateByUserAsync(HospitalCreateRequest request, Guid userId)
         {
+            var user = await _unitOfWork.GetGenericRepo<User>().GetByIdAsync(userId) ??
+                throw new NotFoundException("Not Found User with this id.");
+            if (user.Status != UserStatus.Active)
+                throw new ForbiddenException("This user is not active.");
+
             var specification = new HospitalByLocationUrlSpecification(request.LocationUrl);
             var existHospital = await _unitOfWork.GetGenericRepo<Hospital>().GetByIdAsync(specification);
 
             if (existHospital != null)
             {
+                if (existHospital.Status == HospitalStatus.Pending)
+                    return existHospital.Id;
+
                 string errorMessage = (existHospital.IsDeleted ? "Unable to create this hospital." :
                    "This hospital already exists.");
                 throw new BadRequestException(errorMessage);
@@ -67,14 +82,27 @@ namespace Services.Implementation
             var hospital = HospitalMapper.ToHospital(request);
             hospital.AddressId = address.Id;
             hospital.Status = HospitalStatus.Pending;
+            hospital.Id = Guid.CreateVersion7();
 
             await _unitOfWork.GetGenericRepo<Hospital>().AddAsync(hospital);
-
             await _unitOfWork.SaveChanagesAsync();
-            hospital.Address = address;
 
-            var result = HospitalMapper.ToHospitalDto(hospital);
-            return ApiResponse<HospitalResponse>.Success(result, "The request has been successfully created.");
+            var monqizEmail = _configuration["EmailSettings:FromEmail"];
+            if (!string.IsNullOrWhiteSpace(monqizEmail))
+            {
+                var mailModel = new NewHospitalMail(
+                    hospital.Name,
+                    hospital.LocationUrl,
+                    address.Governorate,
+                    address.City,
+                    hospital.PhoneNumber,
+                    hospital.Email,
+                    $"{user.FirstName} {user.LastName}".Trim());
+
+                _backgroundJobClient.Enqueue<IEmailService>(e =>
+                    e.SendNewHospitalAsync(monqizEmail, $"Monqiz - New Hospital Pending Approval: {hospital.Name}", mailModel));
+            }
+            return hospital.Id;
         }
 
         public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
@@ -154,16 +182,15 @@ namespace Services.Implementation
 
             hospital.Status = HospitalStatus.Accepted;
 
-            //var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
-            //var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
-
-            //_unitOfWork.GetGenericRepo<Hospital>().Update(hospital);
-            //foreach (var rq in Requests)
-            //{
-            //    rq.Status = RequestStatus.Approved;
-            //    _unitOfWork.GetGenericRepo<Request>().Update(rq);
-            //}
+            var approvedRequestIds = await _requestRepo.AcceptedRequestsWithHospital(hospital.Id);
             await _unitOfWork.SaveChanagesAsync();
+
+            foreach (var requestId in approvedRequestIds)
+            {
+                _backgroundJobClient.Enqueue<INotificationService>(x =>
+                    x.CreateNotificationToBloodDonationRequest(requestId));
+            }
+
             return ApiResponse<bool>.Success(true, "Hospital has been approved successfully.");
         }
 
@@ -177,13 +204,7 @@ namespace Services.Implementation
             if (hospital.Status != HospitalStatus.Pending)
                 throw new BadRequestException("This hospital is not pending and cannot be rejected.");
 
-            //var specificationRequest = new RequestSpecification(id, RequestStatus.Pending);
-            //var Requests = await _unitOfWork.GetGenericRepo<Request>().GetAllAsync(specificationRequest);
-
-            //foreach (var rq in Requests)
-            //{
-            //    _unitOfWork.GetGenericRepo<Request>().Delete(rq);
-            //}
+            await _requestRepo.DeleteRequestsWithHospital(hospital.Id);
             _unitOfWork.GetGenericRepo<Hospital>().Delete(hospital);
             await _unitOfWork.SaveChanagesAsync();
 

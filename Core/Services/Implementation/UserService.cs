@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Shared.Dtos.Donor;
+using Shared.Dtos.User;
 using Shared.Enums;
 
 namespace Services.Implementation
@@ -136,6 +137,31 @@ namespace Services.Implementation
             return ApiResponse<bool>.Success(true, "Donation addresses updated successfully.");
         }
 
+        public async Task<ApiResponse<IReadOnlyList<DonorAddressResponse>>> GetDonationAddresses(Guid userId)
+        {
+            var userExists = await _userManager.Users
+                .AsNoTracking()
+                .AnyAsync(u => u.Id == userId);
+
+            if (!userExists)
+                throw new NotFoundException("User not found.");
+
+            var addresses = await _userManager.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .SelectMany(u => u.Addresses)
+                .OrderBy(da => da.Address.Governorate)
+                .ThenBy(da => da.Address.City)
+                .Select(da => new DonorAddressResponse(
+                    da.Address.Id,
+                    da.Address.City,
+                    da.Address.Governorate))
+                .ToListAsync();
+
+            return ApiResponse<IReadOnlyList<DonorAddressResponse>>.Success(
+                addresses, "Donation addresses retrieved successfully.");
+        }
+
         public async Task<ApiResponse<string>> UploadProfileImage(Guid userId, IFormFile file)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString())
@@ -157,6 +183,72 @@ namespace Services.Implementation
                 _fileService.DeleteFile(oldPictureUrl);
 
             return ApiResponse<string>.Success(relativePath, "Profile image updated successfully.");
+        }
+
+        public async Task<ApiResponse<PagenatedResult<UserSummaryResponse>>> GetAllUsersAsync(UserFilter filter)
+        {
+            var query = _userManager.Users.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(filter.Search))
+            {
+                var search = filter.Search.Trim();
+                query = query.Where(u =>
+                    u.FirstName.Contains(search) ||
+                    u.LastName.Contains(search) ||
+                    (u.Email != null && u.Email.Contains(search)) ||
+                    (u.PhoneNumber != null && u.PhoneNumber.Contains(search)));
+            }
+
+            if (filter.Status.HasValue)
+                query = query.Where(u => u.Status == filter.Status.Value);
+
+            if (filter.BloodType.HasValue)
+                query = query.Where(u => u.BloodType == filter.BloodType.Value);
+
+            var totalCount = await query.CountAsync();
+
+            var users = await query
+                .OrderBy(u => u.FirstName)
+                .ThenBy(u => u.LastName)
+                .ThenBy(u => u.Id)
+                .Skip((filter.PageIndex - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .Select(u => new UserSummaryResponse(
+                    u.Id,
+                    (u.FirstName + " " + u.LastName).Trim(),
+                    u.Email ?? string.Empty,
+                    u.PhoneNumber ?? string.Empty,
+                    u.BloodType,
+                    u.Gender,
+                    u.Status,
+                    u.PictureUrl,
+                    u.LastDonationDate))
+                .ToArrayAsync();
+
+            var pagination = new PagenatedResult<UserSummaryResponse>(filter.PageIndex, filter.PageSize, totalCount, users);
+            return ApiResponse<PagenatedResult<UserSummaryResponse>>.Success(pagination, "Users retrieved successfully.");
+        }
+
+        public async Task<ApiResponse<bool>> UpdateUserStatusAsync(Guid userId, Guid currentAdminId, UserStatus status)
+        {
+            if (userId == currentAdminId)
+                throw new ForbiddenException("You cannot change your own status.");
+
+            var user = await _userManager.FindByIdAsync(userId.ToString())
+                ?? throw new NotFoundException("User not found.");
+
+            if (user.Status == status)
+                throw new BadRequestException($"User is already {status}.");
+
+            user.Status = status;
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new BadRequestException($"Failed to update user status: {errors}");
+            }
+
+            return ApiResponse<bool>.Success(true, $"User status updated to {status}.");
         }
     }
 }

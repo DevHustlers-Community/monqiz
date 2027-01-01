@@ -19,7 +19,7 @@ namespace ServicesAbstraction.Interfaces
 
         Task<ApiResponse<bool>> ApproveHospitalAdmin(Guid id);
 
-        Task<ApiResponse<HospitalResponse>> CreateByUserAsync(HospitalCreateRequest hospital);
+        Task<Guid> CreateByUserAsync(HospitalCreateRequest hospital, Guid userId);
 
         Task<ApiResponse<bool>> RejectedHospitalAdmin(Guid id);
     }

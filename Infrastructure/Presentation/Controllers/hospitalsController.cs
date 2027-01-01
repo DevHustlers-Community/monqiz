@@ -59,12 +59,5 @@ namespace Presentation.Controllers
         [HttpDelete("{id:guid}/rejected")]
         public async Task<ActionResult<ApiResponse<bool>>> RejectedHospital(Guid id)
           => Ok(await _hospitalService.RejectedHospitalAdmin(id));
-
-        [HttpPost("createbyuser")]
-        public async Task<ActionResult<ApiResponse<HospitalResponse>>> CreateByUser(HospitalCreateRequest hospital)
-        {
-            CheckValidator(_hospitalCreateValidator, hospital);
-            return Ok(await _hospitalService.CreateByUserAsync(hospital));
-        }
     }
 }

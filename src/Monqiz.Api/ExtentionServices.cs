@@ -1,6 +1,7 @@
 using Domain.Interfaces;
 using Domain.Models;
 using FluentValidation;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -27,6 +28,7 @@ namespace Monqiz.Api
         {
             AddLogicService(Services, Configuration);
             AddDataService(Services, Configuration);
+            AddHangfire(Services, Configuration);
         }
 
         private static void AddLogicService(this IServiceCollection Services, IConfiguration Configuration)
@@ -37,6 +39,8 @@ namespace Monqiz.Api
             Services.AddScoped<IDonorMatchingRepo, DonorMatchingRepo>();
             Services.AddScoped<INotificationRepo, NotificationRepo>();
             Services.AddScoped<IRefreshTokenRepo, RefreshTokenRepo>();
+            Services.AddScoped<IRequestRepo, RequestRepo>();
+            Services.AddScoped<IDashboardRepo, DashboardRepo>();
 
             Services.AddScoped<IHospitalService, HospitalService>();
             Services.AddScoped<IAddressService, AddressService>();
@@ -46,6 +50,7 @@ namespace Monqiz.Api
             Services.AddScoped<IFileService, FileService>();
             Services.AddScoped<IUserService, UserService>();
             Services.AddScoped<IAuthService, AuthService>();
+            Services.AddScoped<IDashboardService, DashboardService>();
             Services.AddSingleton<IEmailTemplateService, HandlebarsTemplateService>();
             Services.AddScoped<IEmailService, EmailService>();
             Services.AddScoped<IOtpService, OtpService>();
@@ -158,6 +163,15 @@ namespace Monqiz.Api
                         }
                     };
                 });
+        }
+
+        private static void AddHangfire(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddHangfire(config =>
+            {
+                config.UseSqlServerStorage(configuration.GetConnectionString("DefaultConnection"));
+            });
+            services.AddHangfireServer();
         }
     }
 }

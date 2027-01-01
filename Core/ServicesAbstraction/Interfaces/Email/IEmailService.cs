@@ -1,4 +1,4 @@
-﻿using Shared.Dtos.Mail;
+using Shared.Dtos.Mail;
 
 namespace ServicesAbstraction.Interfaces.Email
 {
@@ -7,5 +7,7 @@ namespace ServicesAbstraction.Interfaces.Email
         Task SendOtpAsync(string to, string subject, OtpMail model);
 
         Task SendResetPasswordAsync(string to, string subject, OtpMail model);
+
+        Task SendNewHospitalAsync(string to, string subject, NewHospitalMail model);
     }
 }

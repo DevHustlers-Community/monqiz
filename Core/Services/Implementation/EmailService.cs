@@ -25,6 +25,12 @@ public class EmailService(
         await SendAsync(to, subject, htmlBody);
     }
 
+    public async Task SendNewHospitalAsync(string to, string subject, NewHospitalMail model)
+    {
+        var htmlBody = await _templateService.RenderAsync("NewHospital", model);
+        await SendAsync(to, subject, htmlBody);
+    }
+
     private async Task SendAsync(string to, string subject, string htmlBody)
     {
         var settings = _options.Value;

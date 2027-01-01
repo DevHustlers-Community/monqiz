@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -12,7 +12,7 @@ using System.Text;
 namespace Services.Implementation;
 
 public class OtpService(IMemoryCache _cache, IConfiguration _config,
-        IEmailService _emailService, UserManager<User> _userManager, IWebHostEnvironment _environment) : IOtpService
+        IBackgroundJobClient _backgroundJobClient, UserManager<User> _userManager) : IOtpService
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
     private const int MaxAttempts = 3;
@@ -54,9 +54,11 @@ public class OtpService(IMemoryCache _cache, IConfiguration _config,
             (int)Ttl.TotalMinutes);
 
         if (isResetPassword)
-            await _emailService.SendResetPasswordAsync(email, "Monqiz - Password Reset Code", model);
+            _backgroundJobClient.Enqueue<IEmailService>(e =>
+                e.SendResetPasswordAsync(email, "Monqiz - Password Reset Code", model));
         else
-            await _emailService.SendOtpAsync(email, "Monqiz - Your Verification Code", model);
+            _backgroundJobClient.Enqueue<IEmailService>(e =>
+                e.SendOtpAsync(email, "Monqiz - Your Verification Code", model));
     }
 
     public async Task<bool> VerifyOtp(Guid userId, string otp, bool confirmEmail = false)

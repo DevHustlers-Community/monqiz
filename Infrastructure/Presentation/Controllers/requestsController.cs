@@ -7,6 +7,7 @@ namespace Presentation.Controllers
         IValidator<RequestFilter> _requestFilterValidator,
         IValidator<RequestPaginationFilter> _requestPaginationFilterValidator,
         IValidator<RequestCreateRequest> _requestCreateValidator,
+        IValidator<RequestCreateByUserRequest> _requestCreateByUserValidator,
         IValidator<RequestUpdateRequest> _requestUpdateValidator) : ApiBaseController
     {
         [Authorize]
@@ -18,11 +19,28 @@ namespace Presentation.Controllers
             return Ok(await _requestService.CreateRequestAsync(request, userId));
         }
 
+        [Authorize]
+        [HttpPost("create_by_user")]
+        public async Task<ActionResult<ApiResponse<RequestDetailsResponse>>> CreateByUser(RequestCreateByUserRequest request)
+        {
+            CheckValidator(_requestCreateByUserValidator, request);
+            var userId = GetCurrentUserId();
+            return Ok(await _requestService.CreateRequestByUserAsync(request, userId));
+        }
+
         [HttpGet("GetAll")]
         public async Task<ActionResult<ApiResponse<PagenatedResult<RequestDetailsResponse>>>> GetAll([FromQuery] RequestFilter filter)
         {
             CheckValidator(_requestFilterValidator, filter);
             return Ok(await _requestService.GetAllAsync(filter));
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("pending")]
+        public async Task<ActionResult<ApiResponse<PagenatedResult<RequestDetailsResponse>>>> GetPending([FromQuery] RequestPaginationFilter filter)
+        {
+            CheckValidator(_requestPaginationFilterValidator, filter);
+            return Ok(await _requestService.GetPendingRequestsAsync(filter));
         }
 
         [Authorize]
@@ -62,6 +80,14 @@ namespace Presentation.Controllers
         {
             var userId = GetCurrentUserId();
             return Ok(await _requestService.AcceptRequest(id, userId));
+        }
+
+        [Authorize]
+        [HttpDelete("{id:guid}/accept")]
+        public async Task<ActionResult<ApiResponse<bool>>> CancelAcceptRequest(Guid id)
+        {
+            var userId = GetCurrentUserId();
+            return Ok(await _requestService.CancelAcceptanceAsync(id, userId));
         }
 
         [Authorize]

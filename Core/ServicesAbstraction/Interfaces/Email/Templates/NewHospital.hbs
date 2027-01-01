@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monqiz - New Hospital Pending Approval</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f5f7; font-family:'Segoe UI', Roboto, Arial, sans-serif; color:#1f2937;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f5f7; padding:40px 16px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px; background-color:#ffffff; border:1px solid #e5e7eb; border-radius:16px; overflow:hidden; box-shadow:0 8px 24px rgba(17,24,39,0.06);">
+                    <!-- Top Medical Red Bar -->
+                    <tr>
+                        <td style="height:6px; background:linear-gradient(90deg,#991b1b 0%,#dc2626 50%,#ef4444 100%); font-size:0; line-height:0;">&nbsp;</td>
+                    </tr>
+
+                    <!-- Brand Header -->
+                    <tr>
+                        <td align="center" style="padding:36px 32px 16px 32px;">
+                            <div style="width:52px; height:52px; line-height:52px; border-radius:50%; background-color:#fef2f2; border:1px solid #fecaca; font-size:24px; text-align:center; margin-bottom:14px;">
+                                &#127973;
+                            </div>
+                            <div style="display:inline-block; padding:5px 14px; background-color:#fef2f2; border:1px solid #fecaca; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:2px; color:#b91c1c; text-transform:uppercase;">
+                                MONQIZ &bull; ADMIN ALERT
+                            </div>
+                            <h1 style="margin:18px 0 8px 0; font-size:24px; font-weight:700; color:#111827; letter-spacing:-0.3px;">
+                                New Hospital Added
+                            </h1>
+                            <p style="margin:0; font-size:15px; color:#4b5563; line-height:1.6;">
+                                A new hospital has been submitted by <strong style="color:#111827;">{{SubmittedBy}}</strong> and is waiting for your review and approval.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Hospital Details Box -->
+                    <tr>
+                        <td style="padding:16px 32px 12px 32px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fef2f2; border:1.5px solid #fecaca; border-radius:12px;">
+                                <tr>
+                                    <td style="padding:20px 24px; font-size:14px; color:#374151; line-height:1.9;">
+                                        <div><strong style="color:#991b1b;">Name:</strong> {{HospitalName}}</div>
+                                        <div><strong style="color:#991b1b;">Location:</strong> {{Governorate}}, {{City}}</div>
+                                        <div><strong style="color:#991b1b;">Map URL:</strong> <a href="{{LocationUrl}}" style="color:#b91c1c;">{{LocationUrl}}</a></div>
+                                        {{#if PhoneNumber}}
+                                        <div><strong style="color:#991b1b;">Phone:</strong> {{PhoneNumber}}</div>
+                                        {{/if}}
+                                        {{#if Email}}
+                                        <div><strong style="color:#991b1b;">Email:</strong> {{Email}}</div>
+                                        {{/if}}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Info Note -->
+                    <tr>
+                        <td style="padding:16px 32px 28px 32px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f9fafb; border-left:3px solid #dc2626; border-radius:6px;">
+                                <tr>
+                                    <td style="padding:12px 16px; font-size:13px; color:#4b5563; line-height:1.6;">
+                                        Please review this hospital in the admin panel to approve or reject it.
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="background-color:#f9fafb; border-top:1px solid #e5e7eb; padding:18px 32px;">
+                            <p style="margin:0; font-size:12px; color:#6b7280; line-height:1.5;">
+                                &#169; Monqiz &bull; Connecting donors with lives in need.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
