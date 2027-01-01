@@ -40,7 +40,16 @@ class DioClient {
           String formattedMessage = 'حدث خطأ في الاتصال بالخادم';
 
           final data = error.response?.data;
-          if (data is Map<String, dynamic>) {
+          if (data is List && data.isNotEmpty) {
+            final messages = data
+                .whereType<Map>()
+                .map((item) => (item['errorMessage'] ?? item['message'])?.toString().trim() ?? '')
+                .where((msg) => msg.isNotEmpty)
+                .toList();
+            if (messages.isNotEmpty) {
+              formattedMessage = messages.join('\n');
+            }
+          } else if (data is Map<String, dynamic>) {
             if (data['message'] != null && data['message'].toString().isNotEmpty) {
               formattedMessage = data['message'].toString();
             } else if (data['detail'] != null) {

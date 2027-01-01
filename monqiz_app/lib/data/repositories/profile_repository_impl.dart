@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import '../../core/error/failures.dart';
 import '../../core/error/result.dart';
 import '../../domain/entities/address_entity.dart';
@@ -17,13 +18,32 @@ class ProfileRepositoryImpl implements ProfileRepository {
     required this.addressDataSource,
   });
 
+  String _extractDioMessage(DioException e) {
+    final msg = e.message?.trim();
+    if (msg != null && msg.isNotEmpty) return msg;
+    final err = e.error?.toString().trim();
+    if (err != null && err.isNotEmpty) return err;
+    return 'حدث خطأ في الاتصال بالخادم';
+  }
+
+  String _extractErrorMessage(Object e) {
+    final raw = e.toString().trim();
+    if (raw.startsWith('Exception: ')) {
+      final stripped = raw.substring('Exception: '.length).trim();
+      if (stripped.isNotEmpty) return stripped;
+    }
+    return 'حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى';
+  }
+
   @override
   Future<Result<UserEntity>> getProfile() async {
     try {
       final user = await authDataSource.getCurrentUser();
       return Result.success(user);
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
@@ -67,8 +87,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
         );
         return Result.success(updated);
       }
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
@@ -81,8 +103,10 @@ class ProfileRepositoryImpl implements ProfileRepository {
         return Result.success(url);
       }
       return const Result.success('/uploads/profile-pictures/mock_avatar.jpg');
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
@@ -94,41 +118,68 @@ class ProfileRepositoryImpl implements ProfileRepository {
         await source.updateDonationAddresses(addressIds);
       }
       return const Result.success(null);
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
   Future<Result<List<String>>> getGovernorates() async {
+    if (authDataSource is! AuthRemoteDataSource) {
+      return const Result.success([
+        'القاهرة',
+        'الجيزة',
+        'الإسكندرية',
+        'الدقهلية',
+        'الغربية',
+        'القليوبية',
+        'الشرقية',
+        'أسيوط',
+        'سوهاج',
+      ]);
+    }
     try {
       final list = await addressDataSource.getGovernorates();
       return Result.success(list);
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
   Future<Result<List<String>>> getCities(String governorate) async {
+    if (authDataSource is! AuthRemoteDataSource) {
+      return const Result.success([]);
+    }
     try {
       final list = await addressDataSource.getCities(governorate);
       return Result.success(list);
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 
   @override
   Future<Result<List<AddressEntity>>> getAllAddresses({String? governorate, String? city}) async {
+    if (authDataSource is! AuthRemoteDataSource) {
+      return const Result.success([]);
+    }
     try {
       final list = await addressDataSource.getAllAddresses(
         governorate: governorate,
         city: city,
       );
       return Result.success(list);
+    } on DioException catch (e) {
+      return Result.failure(ServerFailure(_extractDioMessage(e)));
     } catch (e) {
-      return Result.failure(ServerFailure(e.toString()));
+      return Result.failure(ServerFailure(_extractErrorMessage(e)));
     }
   }
 }

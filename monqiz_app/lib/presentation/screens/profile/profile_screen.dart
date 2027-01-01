@@ -13,6 +13,23 @@ import '../../cubits/profile/profile_state.dart';
 import 'widgets/edit_profile_sheet.dart';
 import 'widgets/manage_donation_addresses_sheet.dart';
 
+String? resolveProfilePictureUrl(String? pictureUrl, {String? apiBaseUrl}) {
+  final raw = pictureUrl?.trim();
+  if (raw == null || raw.isEmpty) return null;
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw;
+  }
+  var origin = (apiBaseUrl ?? AppConfig.apiBaseUrl).trim();
+  if (origin.endsWith('/')) {
+    origin = origin.substring(0, origin.length - 1);
+  }
+  if (origin.endsWith('/api')) {
+    origin = origin.substring(0, origin.length - 4);
+  }
+  final normalizedPath = raw.startsWith('/') ? raw : '/$raw';
+  return '$origin$normalizedPath';
+}
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -185,12 +202,10 @@ class _ProfileView extends StatelessWidget {
                             CircleAvatar(
                               radius: 46,
                               backgroundColor: AppColors.primarySoft,
-                              backgroundImage: user.pictureUrl != null && user.pictureUrl!.isNotEmpty
-                                  ? (user.pictureUrl!.startsWith('http')
-                                      ? NetworkImage(user.pictureUrl!)
-                                      : NetworkImage('${AppConfig.apiBaseUrl.replaceAll('/api', '')}${user.pictureUrl!}'))
+                              backgroundImage: resolveProfilePictureUrl(user.pictureUrl) != null
+                                  ? NetworkImage(resolveProfilePictureUrl(user.pictureUrl)!)
                                   : null,
-                              child: user.pictureUrl == null || user.pictureUrl!.isEmpty
+                              child: resolveProfilePictureUrl(user.pictureUrl) == null
                                   ? Text(
                                       user.firstName.isNotEmpty ? user.firstName[0].toUpperCase() : 'M',
                                       style: AppTypography.heading1(color: AppColors.primary),
